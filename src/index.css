@@ -1,0 +1,70 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --font-serif: "Playfair Display", serif;
+    --font-sans: "Inter", sans-serif;
+
+    /* Shadcn/UI Base Colors mapped to Heritage Theme */
+    --background: 33 27% 98%;
+    /* Cream */
+    --foreground: 22 36% 19%;
+    /* Brown */
+
+    --card: 0 0% 100%;
+    --card-foreground: 22 36% 19%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 22 36% 19%;
+
+    --primary: 45 66% 51%;
+    /* Gold */
+    --primary-foreground: 22 36% 19%;
+    /* Brown on Gold */
+
+    --secondary: 154 42% 15%;
+    /* Green */
+    --secondary-foreground: 33 27% 98%;
+    /* Cream on Green */
+
+    --muted: 33 20% 90%;
+    --muted-foreground: 22 36% 40%;
+
+    --accent: 33 20% 90%;
+    --accent-foreground: 22 36% 19%;
+
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 98%;
+
+    --border: 22 36% 80%;
+    --input: 22 36% 80%;
+    --ring: 45 66% 51%;
+    /* Gold Ring */
+
+    --radius: 0.5rem;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: hsl(var(--background));
+    color: hsl(var(--foreground));
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-serif);
+  }
+}
+
+.hero-bg {
+  background-color: #1B4332;
+  background:
+    linear-gradient(rgba(27, 67, 50, 0.85), rgba(27, 67, 50, 0.85)),
+    url('https://images.unsplash.com/photo-1542385108-7b99a98ef2e2?q=80&w=2670&auto=format&fit=crop');
+  background-size: cover;
+  background-position: center;
+}
