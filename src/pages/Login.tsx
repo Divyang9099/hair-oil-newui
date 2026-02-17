@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { useAuthStore } from '@/store/authStore';
+// import { useAuthStore } from '@/store/authStore';
 import { Button } from '@/components/ui/button';
 import { toast } from 'react-hot-toast';
 
@@ -8,7 +8,7 @@ export default function Login() {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [isLoading, setIsLoading] = useState(false);
-    const login = useAuthStore(state => state.login);
+    // const login = useAuthStore(state => state.login);
     const navigate = useNavigate();
 
     const handleSubmit = async (e: React.FormEvent) => {
@@ -24,7 +24,7 @@ export default function Login() {
 
                 // Mock JWT token containing user info
                 // This is just for demonstration since we don't have a real backend yet
-                const mockToken = "mock_token";
+                // const mockToken = "mock_token";
                 // Note: Real login would decode this in store
                 // For now, let's just manually set a user in the store if we want to bypass decode
                 // But authStore uses jwtDecode, so let's stick to the flow or mock the token

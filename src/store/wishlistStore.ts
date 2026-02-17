@@ -6,6 +6,7 @@ interface WishlistState {
     items: Product[];
     toggleItem: (product: Product) => void;
     hasItem: (id: string) => boolean;
+    clearWishlist: () => void;
 }
 
 export const useWishlistStore = create<WishlistState>()(
@@ -21,7 +22,8 @@ export const useWishlistStore = create<WishlistState>()(
                         : [...items, product]
                 });
             },
-            hasItem: (id) => get().items.some(p => p._id === id)
+            hasItem: (id) => get().items.some(p => p._id === id),
+            clearWishlist: () => set({ items: [] })
         }),
         { name: 'heritage-wishlist' }
     )

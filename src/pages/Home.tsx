@@ -220,7 +220,11 @@ export default function Home() {
     );
 }
 
-function Button({ children, className, size = "md", ...props }: any) {
+interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+    size?: "md" | "xl";
+}
+
+function Button({ children, className, size = "md", ...props }: ButtonProps) {
     const sizeClasses = {
         md: "px-6 py-3",
         xl: "px-12 py-5 text-lg"
