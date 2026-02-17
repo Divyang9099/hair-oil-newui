@@ -50,6 +50,7 @@
     font-family: var(--font-sans);
     background-color: hsl(var(--background));
     color: hsl(var(--foreground));
+    @apply antialiased;
   }
 
   h1,
@@ -58,6 +59,30 @@
   h4 {
     font-family: var(--font-serif);
   }
+
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: hsl(var(--background));
+}
+
+::-webkit-scrollbar-thumb {
+  background: #C29B40;
+  /* Heritage Gold */
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #1B4332;
+  /* Heritage Green */
 }
 
 .hero-bg {
@@ -67,4 +92,17 @@
     url('https://images.unsplash.com/photo-1542385108-7b99a98ef2e2?q=80&w=2670&auto=format&fit=crop');
   background-size: cover;
   background-position: center;
+}
+
+.custom-scrollbar::-webkit-scrollbar {
+  width: 4px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(194, 155, 64, 0.3);
+  border-radius: 10px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(194, 155, 64, 0.6);
 }

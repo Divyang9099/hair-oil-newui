@@ -90,22 +90,22 @@ def main():
     # 1. Background Removal
     # Try rembg first (if installed), else use simple white removal
     bg_removed = False
-    try:
-        from rembg import remove
-        print("Attempting AI background removal (rembg)...")
-        with open(target, 'rb') as i:
-            with open(target, 'wb') as o: # Overwrite in place
-                input_data = i.read()
-                output_data = remove(input_data)
-                o.write(output_data)
-        bg_removed = True
-        print("Rembg successful.")
-    except ImportError:
-        print("rembg not installed.")
-    except Exception as e:
-        print(f"rembg error: {e}")
+    # try:
+    #     print("Attempting to import rembg...")
+    #     from rembg import remove
+    #     print("Attempting AI background removal (rembg)...")
+    #     with open(target, 'rb') as i:
+    #         input_data = i.read()
+    #         output_data = remove(input_data)
+    #         with open(target, 'wb') as o: # Overwrite in place
+    #             o.write(output_data)
+    #     bg_removed = True
+    #     print("Rembg successful.")
+    # except (ImportError, Exception) as e:
+    #     print(f"Rembg skipped or failed: {e}")
         
     if not bg_removed:
+        print("Falling back to simple white removal...")
         # Fallback to simple white removal
         remove_white_bg_simple(target, target)
         

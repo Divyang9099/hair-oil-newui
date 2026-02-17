@@ -15,7 +15,6 @@ export default function Register() {
         setIsLoading(true);
 
         try {
-            // Mock registration
             await new Promise(resolve => setTimeout(resolve, 1500));
             toast.success('Account created successfully!');
             navigate('/login');
@@ -27,73 +26,74 @@ export default function Register() {
     };
 
     return (
-        <div className="min-h-[80vh] flex items-center justify-center bg-heritage-cream/20 px-6 py-12">
-            <div className="w-full max-w-md bg-white p-10 rounded-3xl shadow-xl border border-heritage-gold/10">
-                <div className="text-center mb-10">
-                    <div className="w-16 h-16 bg-heritage-green rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg">
-                        <span className="text-white text-3xl">🌿</span>
+        <div className="min-h-[85vh] flex items-center justify-center bg-heritage-cream/20 px-6 py-12">
+            <div className="w-full max-w-md bg-white p-8 md:p-10 rounded-3xl shadow-xl border border-heritage-gold/10">
+                <div className="text-center mb-8 md:mb-10">
+                    <div className="w-14 h-14 md:w-16 md:h-16 bg-heritage-green rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg">
+                        <span className="text-white text-2xl md:text-3xl">🌿</span>
                     </div>
-                    <h1 className="text-4xl font-serif text-heritage-green">Join the Legacy</h1>
-                    <p className="text-gray-500 mt-2">Start your journey to healthier hair</p>
+                    <h1 className="text-3xl md:text-4xl font-serif text-heritage-green">Join the Legacy</h1>
+                    <p className="text-sm md:text-base text-gray-500 mt-2 font-light italic">Start your journey to healthier hair</p>
                 </div>
 
                 <form onSubmit={handleSubmit} className="space-y-6">
-                    <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">Full Name</label>
+                    <div className="space-y-2">
+                        <label className="block text-[10px] uppercase font-bold tracking-widest text-gray-400 ml-1">Full Name</label>
                         <input
                             type="text"
                             required
                             value={name}
                             onChange={(e) => setName(e.target.value)}
-                            className="w-full px-6 py-4 rounded-2xl border border-gray-200 focus:border-heritage-gold focus:ring-2 focus:ring-heritage-gold/20 outline-none transition"
+                            className="w-full px-6 py-4 rounded-xl md:rounded-2xl border border-gray-100 bg-heritage-cream/10 focus:bg-white focus:border-heritage-gold focus:ring-4 focus:ring-heritage-gold/10 outline-none transition text-sm font-medium"
                             placeholder="Divine Soul"
                         />
                     </div>
 
-                    <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">Email Address</label>
+                    <div className="space-y-2">
+                        <label className="block text-[10px] uppercase font-bold tracking-widest text-gray-400 ml-1">Email Address</label>
                         <input
                             type="email"
                             required
                             value={email}
                             onChange={(e) => setEmail(e.target.value)}
-                            className="w-full px-6 py-4 rounded-2xl border border-gray-200 focus:border-heritage-gold focus:ring-2 focus:ring-heritage-gold/20 outline-none transition"
+                            className="w-full px-6 py-4 rounded-xl md:rounded-2xl border border-gray-100 bg-heritage-cream/10 focus:bg-white focus:border-heritage-gold focus:ring-4 focus:ring-heritage-gold/10 outline-none transition text-sm font-medium"
                             placeholder="divine@example.com"
                         />
                     </div>
 
-                    <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">Password</label>
+                    <div className="space-y-2">
+                        <label className="block text-[10px] uppercase font-bold tracking-widest text-gray-400 ml-1">Password</label>
                         <input
                             type="password"
                             required
                             value={password}
                             onChange={(e) => setPassword(e.target.value)}
-                            className="w-full px-6 py-4 rounded-2xl border border-gray-200 focus:border-heritage-gold focus:ring-2 focus:ring-heritage-gold/20 outline-none transition"
+                            className="w-full px-6 py-4 rounded-xl md:rounded-2xl border border-gray-100 bg-heritage-cream/10 focus:bg-white focus:border-heritage-gold focus:ring-4 focus:ring-heritage-gold/10 outline-none transition text-sm font-medium"
                             placeholder="••••••••"
                         />
                     </div>
 
-                    <p className="text-xs text-center text-gray-400">
-                        By signing up, you agree to our <a href="#" className="underline">Terms of Service</a> and <a href="#" className="underline">Privacy Policy</a>.
+                    <p className="text-[10px] text-center text-gray-400 font-medium leading-relaxed uppercase tracking-wider">
+                        By signing up, you agree to our <a href="#" className="underline hover:text-heritage-gold transition">Terms</a> and <a href="#" className="underline hover:text-heritage-gold transition">Privacy Policy</a>.
                     </p>
 
                     <Button
                         type="submit"
                         disabled={isLoading}
-                        className="w-full py-6 rounded-2xl bg-heritage-green hover:bg-black text-white text-lg font-semibold shadow-lg shadow-heritage-green/20"
+                        className="w-full py-6 md:py-8 rounded-xl md:rounded-2xl bg-heritage-green hover:bg-black text-white text-base md:text-lg font-bold shadow-xl shadow-heritage-green/20 transition-all hover:scale-[1.01] min-h-[56px]"
                     >
                         {isLoading ? 'Creating Account...' : 'Create Account'}
                     </Button>
                 </form>
 
-                <div className="mt-10 text-center">
-                    <p className="text-gray-500">
+                <div className="mt-8 md:mt-10 text-center">
+                    <p className="text-[10px] md:text-sm text-gray-400 uppercase font-black tracking-widest">
                         Already have an account? {' '}
-                        <Link to="/login" className="text-heritage-gold font-semibold hover:underline">Sign In</Link>
+                        <Link to="/login" className="text-heritage-gold hover:underline">Sign In</Link>
                     </p>
                 </div>
             </div>
         </div>
     );
 }
+

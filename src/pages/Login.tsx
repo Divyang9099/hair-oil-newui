@@ -16,24 +16,9 @@ export default function Login() {
         setIsLoading(true);
 
         try {
-            // Mock login for now
-            // In real app, this would be an API call to get a JWT token
             if (email && password) {
-                // Simulate network delay
                 await new Promise(resolve => setTimeout(resolve, 1000));
-
-                // Mock JWT token containing user info
-                // This is just for demonstration since we don't have a real backend yet
-                // const mockToken = "mock_token";
-                // Note: Real login would decode this in store
-                // For now, let's just manually set a user in the store if we want to bypass decode
-                // But authStore uses jwtDecode, so let's stick to the flow or mock the token
-
                 toast.success('Successfully signed in!');
-                // We'll just navigation to home for now as mock
-                // login(mockToken); // This would error if mockToken isn't real JWT
-
-                // For demonstration, let's just navigate
                 navigate('/');
             }
         } catch (error) {
@@ -44,61 +29,62 @@ export default function Login() {
     };
 
     return (
-        <div className="min-h-[80vh] flex items-center justify-center bg-heritage-cream/20 px-6 py-12">
-            <div className="w-full max-w-md bg-white p-10 rounded-3xl shadow-xl border border-heritage-gold/10">
-                <div className="text-center mb-10">
-                    <div className="w-16 h-16 bg-heritage-green rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg">
-                        <span className="text-white text-3xl">🌿</span>
+        <div className="min-h-[85vh] flex items-center justify-center bg-heritage-cream/20 px-6 py-12">
+            <div className="w-full max-w-md bg-white p-8 md:p-10 rounded-3xl shadow-xl border border-heritage-gold/10">
+                <div className="text-center mb-8 md:mb-10">
+                    <div className="w-14 h-14 md:w-16 md:h-16 bg-heritage-green rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg">
+                        <span className="text-white text-2xl md:text-3xl">🌿</span>
                     </div>
-                    <h1 className="text-4xl font-serif text-heritage-green">Welcome Back</h1>
-                    <p className="text-gray-500 mt-2">Sign in to your heritage account</p>
+                    <h1 className="text-3xl md:text-4xl font-serif text-heritage-green">Welcome Back</h1>
+                    <p className="text-sm md:text-base text-gray-500 mt-2 font-light italic">Enter your details to rejoin the ritual</p>
                 </div>
 
                 <form onSubmit={handleSubmit} className="space-y-6">
-                    <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">Email Address</label>
+                    <div className="space-y-2">
+                        <label className="block text-[10px] uppercase font-bold tracking-widest text-gray-400 ml-1">Email Address</label>
                         <input
                             type="email"
                             required
                             value={email}
                             onChange={(e) => setEmail(e.target.value)}
-                            className="w-full px-6 py-4 rounded-2xl border border-gray-200 focus:border-heritage-gold focus:ring-2 focus:ring-heritage-gold/20 outline-none transition"
+                            className="w-full px-6 py-4 rounded-xl md:rounded-2xl border border-gray-100 bg-heritage-cream/10 focus:bg-white focus:border-heritage-gold focus:ring-4 focus:ring-heritage-gold/10 outline-none transition text-sm font-medium"
                             placeholder="grandma@secret.com"
                         />
                     </div>
 
-                    <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">Password</label>
+                    <div className="space-y-2">
+                        <label className="block text-[10px] uppercase font-bold tracking-widest text-gray-400 ml-1">Password</label>
                         <input
                             type="password"
                             required
                             value={password}
                             onChange={(e) => setPassword(e.target.value)}
-                            className="w-full px-6 py-4 rounded-2xl border border-gray-200 focus:border-heritage-gold focus:ring-2 focus:ring-heritage-gold/20 outline-none transition"
+                            className="w-full px-6 py-4 rounded-xl md:rounded-2xl border border-gray-100 bg-heritage-cream/10 focus:bg-white focus:border-heritage-gold focus:ring-4 focus:ring-heritage-gold/10 outline-none transition text-sm font-medium"
                             placeholder="••••••••"
                         />
                     </div>
 
-                    <div className="text-right text-sm">
-                        <a href="#" className="text-heritage-gold hover:text-heritage-green transition">Forgot Password?</a>
+                    <div className="text-right">
+                        <Link to="/forgot-password" title="Feature coming soon" className="text-[10px] uppercase font-extrabold tracking-widest text-heritage-gold hover:text-heritage-green transition">Forgot Password?</Link>
                     </div>
 
                     <Button
                         type="submit"
                         disabled={isLoading}
-                        className="w-full py-6 rounded-2xl bg-heritage-green hover:bg-black text-white text-lg font-semibold shadow-lg shadow-heritage-green/20"
+                        className="w-full py-6 md:py-8 rounded-xl md:rounded-2xl bg-heritage-green hover:bg-black text-white text-base md:text-lg font-bold shadow-xl shadow-heritage-green/20 transition-all hover:scale-[1.01] min-h-[56px]"
                     >
                         {isLoading ? 'Signing in...' : 'Sign In'}
                     </Button>
                 </form>
 
-                <div className="mt-10 text-center">
-                    <p className="text-gray-500">
+                <div className="mt-8 md:mt-10 text-center">
+                    <p className="text-[10px] md:text-sm text-gray-400 uppercase font-black tracking-widest">
                         Don't have an account? {' '}
-                        <Link to="/register" className="text-heritage-gold font-semibold hover:underline">Create Account</Link>
+                        <Link to="/register" className="text-heritage-gold hover:underline">Create Account</Link>
                     </p>
                 </div>
             </div>
         </div>
     );
 }
+

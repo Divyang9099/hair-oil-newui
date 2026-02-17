@@ -86,7 +86,7 @@ def create_optimal_favicon(input_path, output_dir):
 
 if __name__ == "__main__":
     base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    input_file = os.path.join(base_dir, 'public', 'favicon (2).png')
+    input_file = os.path.join(base_dir, 'public', 'logo.png')
     public_dir = os.path.join(base_dir, 'public')
     
     if os.path.exists(input_file):
