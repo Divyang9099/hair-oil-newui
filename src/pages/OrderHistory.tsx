@@ -1,12 +1,11 @@
-import { useQuery } from '@tanstack/react-query';
+
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { ordersApi } from '@/features/orders/api';
 import { Link } from 'react-router-dom';
 import { QUERY_KEYS } from '@/utils/constants';
-import { ShoppingBag, ChevronRight, Package, Truck, CheckCircle2, XCircle } from 'lucide-react';
-
-// Backend order shape:
-// { _id, status: 'PLACED'|'SHIPPED'|'DELIVERED'|'CANCELLED', items: [{product:{name,images}, quantity, price}],
-//   totalAmount, discountAmount, finalAmount, shippingInfo, phoneNumber, createdAt }
+import { ShoppingBag, ChevronRight, Package, Truck, CheckCircle2, XCircle, AlertTriangle } from 'lucide-react';
+import { toast } from 'react-hot-toast';
+import { useState } from 'react';
 
 const STATUS_STYLES: Record<string, { bg: string; text: string; icon: React.ReactNode }> = {
     PLACED: { bg: 'bg-amber-50', text: 'text-amber-700', icon: <Package className="w-4 h-4" /> },
@@ -16,12 +15,35 @@ const STATUS_STYLES: Record<string, { bg: string; text: string; icon: React.Reac
 };
 
 export default function OrderHistory() {
+    const queryClient = useQueryClient();
+    const [cancellingId, setCancellingId] = useState<string | null>(null);
+
     const { data, isLoading, isError } = useQuery({
         queryKey: [QUERY_KEYS.ORDERS],
         queryFn: () => ordersApi.getAll(),
     });
 
-    // Backend returns array directly (not wrapped in .orders)
+    const cancelMutation = useMutation({
+        mutationFn: (id: string) => ordersApi.cancel(id),
+        onSuccess: () => {
+            toast.success('Order cancelled and restocked');
+            queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.ORDERS] });
+        },
+        onError: (error: any) => {
+            toast.error(error.response?.data?.message || 'Failed to cancel order');
+        },
+        onSettled: () => setCancellingId(null)
+    });
+
+    const handleCancel = (e: React.MouseEvent, id: string) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (!confirm('Are you sure you want to cancel this order? Item stock will be restored.')) return;
+        setCancellingId(id);
+        cancelMutation.mutate(id);
+    };
+
+    // Backend returns array directly
     const orders: any[] = Array.isArray(data) ? data : [];
 
     if (isLoading) {
@@ -66,6 +88,8 @@ export default function OrderHistory() {
                 <div className="space-y-6 md:space-y-8">
                     {orders.map((order: any) => {
                         const statusStyle = STATUS_STYLES[order.status] || STATUS_STYLES.PLACED;
+                        const isCancellable = order.status === 'PLACED';
+
                         return (
                             <div key={order._id} className="bg-white rounded-3xl p-6 md:p-8 shadow-sm border border-heritage-gold/5 transition hover:shadow-md">
                                 {/* Order Header */}
@@ -86,7 +110,7 @@ export default function OrderHistory() {
                                             {statusStyle.icon}
                                             {order.status}
                                         </div>
-                                        <Link to={`/orders/${order._id}`} className="p-2 hover:bg-gray-100 rounded-full transition text-gray-400 hover:text-heritage-green">
+                                        <Link to={`/orders/${order._id}`} title="View Details" className="p-2 hover:bg-gray-100 rounded-full transition text-gray-400 hover:text-heritage-green">
                                             <ChevronRight className="w-5 h-5" />
                                         </Link>
                                     </div>
@@ -103,6 +127,7 @@ export default function OrderHistory() {
                                                     <img
                                                         src={image || 'https://via.placeholder.com/150'}
                                                         alt={product.name || 'Product'}
+                                                        loading="lazy"
                                                         className="w-full h-full object-cover"
                                                     />
                                                 </div>
@@ -118,13 +143,32 @@ export default function OrderHistory() {
 
                                 {/* Order Footer */}
                                 <div className="mt-6 pt-6 border-t border-gray-100 flex justify-between items-center">
-                                    <div>
-                                        {order.discountAmount > 0 && (
-                                            <p className="text-xs text-emerald-600 font-medium mb-1">Saved ₹{order.discountAmount}</p>
-                                        )}
-                                        <span className="text-xs font-bold uppercase tracking-widest text-gray-400">Total Paid</span>
+                                    <div className="flex items-center gap-4">
+                                        <div>
+                                            {order.discountAmount > 0 && (
+                                                <p className="text-xs text-emerald-600 font-medium mb-1">Saved ₹{order.discountAmount}</p>
+                                            )}
+                                            <span className="text-xs font-bold uppercase tracking-widest text-gray-400">Total Paid</span>
+                                            <p className="text-xl font-serif font-bold text-heritage-green">₹{order.finalAmount}</p>
+                                        </div>
                                     </div>
-                                    <span className="text-xl font-serif font-bold text-heritage-green">₹{order.finalAmount}</span>
+
+                                    {isCancellable && (
+                                        <button
+                                            onClick={(e) => handleCancel(e, order._id)}
+                                            disabled={cancellingId === order._id}
+                                            className="text-xs font-bold uppercase tracking-widest text-red-400 hover:text-red-600 flex items-center gap-2 transition px-4 py-2 rounded-lg hover:bg-red-50 disabled:opacity-50"
+                                        >
+                                            <AlertTriangle className="w-3 h-3" />
+                                            {cancellingId === order._id ? 'Processing...' : 'Cancel Order'}
+                                        </button>
+                                    )}
+
+                                    {order.status === 'CANCELLED' && (
+                                        <span className="text-[10px] uppercase font-bold text-gray-300 italic">
+                                            Restocked to Inventory
+                                        </span>
+                                    )}
                                 </div>
                             </div>
                         );

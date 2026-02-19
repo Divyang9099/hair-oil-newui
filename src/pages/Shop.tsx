@@ -7,13 +7,23 @@ import { ChevronDown, SlidersHorizontal, Info } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import type { Product } from '@/types';
 
+import { useAdminStore } from '@/features/admin/store';
+import { adminApi } from '@/features/admin/api';
+
 export default function Shop() {
+    const { isAdminAuthenticated } = useAdminStore();
     const [filter, setFilter] = useState('All');
     const [sortBy, setSortBy] = useState('featured');
+    const [searchQuery, setSearchQuery] = useState('');
+    const [priceRange, setPriceRange] = useState({ min: 0, max: 10000 });
+    const [inStockOnly, setInStockOnly] = useState(false);
+    const [showFilters, setShowFilters] = useState(false);
 
     const { data, isLoading } = useQuery({
-        queryKey: [QUERY_KEYS.PRODUCTS],
-        queryFn: () => productsApi.getAll({ limit: 100 })
+        queryKey: [QUERY_KEYS.PRODUCTS, isAdminAuthenticated],
+        queryFn: () => isAdminAuthenticated
+            ? adminApi.getProducts({ adminView: true, limit: 100 })
+            : productsApi.getAll({ limit: 100 })
     });
 
     const products: Product[] = data?.products || [];
@@ -29,7 +39,15 @@ export default function Shop() {
     const categories = ['All', 'Sacred Rituals', 'Accessories', 'Bundles'];
 
     const filteredProducts = products
-        .filter((p: Product) => filter === 'All' || p.category === filter)
+        .filter((p: Product) => {
+            const matchesCategory = filter === 'All' || p.category === filter || (typeof p.category === 'object' && (p.category as any).name === filter);
+            const matchesSearch = p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                p.description?.toLowerCase().includes(searchQuery.toLowerCase());
+            const matchesPrice = p.price >= priceRange.min && p.price <= priceRange.max;
+            // Admin sees all stock status unless filtered. User sees active only (backend handles active filter for user).
+            const matchesStock = isAdminAuthenticated ? (!inStockOnly || p.stock > 0) : p.stock > 0;
+            return matchesCategory && matchesSearch && matchesPrice && matchesStock;
+        })
         .sort((a: Product, b: Product) => {
             if (sortBy === 'price-low') return a.price - b.price;
             if (sortBy === 'price-high') return b.price - a.price;
@@ -80,22 +98,95 @@ export default function Shop() {
                         ))}
                     </div>
 
-                    <div className="w-full sm:w-auto flex items-center justify-center gap-6">
+                    <div className="w-full sm:w-auto flex flex-col sm:flex-row gap-4">
+                        {/* Search Bar */}
+                        <div className="relative">
+                            <input
+                                type="text"
+                                placeholder="Search rituals..."
+                                value={searchQuery}
+                                onChange={(e) => setSearchQuery(e.target.value)}
+                                className="w-full sm:w-64 pl-4 pr-10 py-3 md:py-4 rounded-full border border-white bg-white text-xs font-bold tracking-wide uppercase text-heritage-green placeholder-gray-400 focus:border-heritage-gold focus:ring-1 focus:ring-heritage-gold outline-none shadow-sm"
+                            />
+                            <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 rotate-[-90deg]" />
+                        </div>
+
+                        {/* Sort Dropdown */}
                         <div className="relative group w-full sm:w-auto">
                             <select
                                 value={sortBy}
                                 onChange={(e) => setSortBy(e.target.value)}
-                                className="appearance-none bg-white border border-white rounded-full px-8 md:px-10 py-3 md:py-4 pr-12 md:pr-16 text-[10px] md:text-xs font-bold uppercase tracking-widest text-heritage-green outline-none focus:border-heritage-gold cursor-pointer transition shadow-sm hover:shadow-md w-full sm:w-72 min-h-[44px]"
+                                className="appearance-none bg-white border border-white rounded-full px-8 md:px-10 py-3 md:py-4 pr-12 md:pr-16 text-[10px] md:text-xs font-bold uppercase tracking-widest text-heritage-green outline-none focus:border-heritage-gold cursor-pointer transition shadow-sm hover:shadow-md w-full sm:w-auto min-h-[44px]"
                             >
-                                <option value="featured">Featured Order</option>
+                                <option value="featured">Featured</option>
                                 <option value="price-low">Price: Low to High</option>
                                 <option value="price-high">Price: High to Low</option>
-                                <option value="rating">Top Rated Potency</option>
+                                <option value="rating">Top Rated</option>
                             </select>
                             <ChevronDown className="absolute right-6 top-1/2 -translate-y-1/2 w-4 h-4 text-heritage-gold pointer-events-none" />
                         </div>
+
+                        <button
+                            onClick={() => setShowFilters(!showFilters)}
+                            className={`px-4 py-3 md:py-4 rounded-full border bg-white ${showFilters ? 'border-heritage-gold text-heritage-gold' : 'border-white text-gray-400'} shadow-sm hover:shadow-md transition-all`}
+                        >
+                            <SlidersHorizontal className="w-5 h-5" />
+                        </button>
                     </div>
                 </div>
+
+                {/* Advanced Filters Panel */}
+                <AnimatePresence>
+                    {showFilters && (
+                        <motion.div
+                            initial={{ height: 0, opacity: 0 }}
+                            animate={{ height: 'auto', opacity: 1 }}
+                            exit={{ height: 0, opacity: 0 }}
+                            className="overflow-hidden mb-12"
+                        >
+                            <div className="bg-white p-6 md:p-8 rounded-3xl shadow-sm border border-heritage-gold/10 flex flex-col md:flex-row gap-8 md:gap-16 items-start md:items-center">
+                                {/* Price Range */}
+                                <div className="space-y-3 w-full md:w-auto">
+                                    <span className="text-[10px] font-bold uppercase tracking-widest text-gray-400 block">Price Range (₹)</span>
+                                    <div className="flex items-center gap-3">
+                                        <input
+                                            type="number"
+                                            value={priceRange.min}
+                                            onChange={(e) => setPriceRange({ ...priceRange, min: Number(e.target.value) })}
+                                            className="w-24 p-2 border rounded-lg text-sm bg-gray-50 text-heritage-brown focus:border-heritage-gold outline-none"
+                                            placeholder="Min"
+                                        />
+                                        <span className="text-gray-300">-</span>
+                                        <input
+                                            type="number"
+                                            value={priceRange.max}
+                                            onChange={(e) => setPriceRange({ ...priceRange, max: Number(e.target.value) })}
+                                            className="w-24 p-2 border rounded-lg text-sm bg-gray-50 text-heritage-brown focus:border-heritage-gold outline-none"
+                                            placeholder="Max"
+                                        />
+                                    </div>
+                                </div>
+
+                                {/* Stock Status */}
+                                <div className="space-y-3">
+                                    <span className="text-[10px] font-bold uppercase tracking-widest text-gray-400 block">Availability</span>
+                                    <label className="flex items-center gap-3 cursor-pointer group">
+                                        <div className={`w-5 h-5 rounded border flex items-center justify-center transition ${inStockOnly ? 'bg-heritage-green border-heritage-green' : 'border-gray-300 group-hover:border-heritage-gold'}`}>
+                                            {inStockOnly && <ChevronDown className="w-3 h-3 text-white" />}
+                                        </div>
+                                        <input
+                                            type="checkbox"
+                                            checked={inStockOnly}
+                                            onChange={(e) => setInStockOnly(e.target.checked)}
+                                            className="hidden"
+                                        />
+                                        <span className={`text-sm font-bold ${inStockOnly ? 'text-heritage-green' : 'text-gray-500'}`}>In Stock Only</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </motion.div>
+                    )}
+                </AnimatePresence>
 
                 {/* Status bar */}
                 <div className="mb-8 md:mb-12 flex justify-between items-center text-[9px] md:text-[10px] font-bold uppercase tracking-[0.2em] text-gray-400 border-b border-heritage-gold/10 pb-4 md:pb-6">

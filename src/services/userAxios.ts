@@ -35,14 +35,29 @@ userAxios.interceptors.request.use((config) => {
 userAxios.interceptors.response.use(
     (res) => res.data,
     (error) => {
-        if (error.response?.status === 401) {
-            // Clear user auth state
+        const originalRequest = error.config;
+
+        // Prevent infinite loops
+        if (error.response?.status === 401 && !originalRequest._retry) {
+            originalRequest._retry = true;
+
+            // Clear user auth state via Store
+            const { logout } = require('@/features/auth/store').useAuthStore.getState();
+            logout();
+
+            // Clear local storage explicitly just in case
             try {
                 localStorage.removeItem('heritage-auth');
             } catch { /* ignore */ }
-            // Redirect to login (avoid importing router to prevent circular deps)
+
+            // Redirect to login if not already there
             if (window.location.pathname !== '/login') {
-                window.location.href = '/login';
+                import('react-hot-toast').then(({ toast }) => {
+                    toast.error('Session expired. Please login again.');
+                });
+                setTimeout(() => {
+                    window.location.href = '/login';
+                }, 1000);
             }
         }
         return Promise.reject(error);

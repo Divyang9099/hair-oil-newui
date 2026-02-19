@@ -116,7 +116,7 @@ export const adminApi = {
         adminAxios.delete(`/admin/coupons/${id}`) as Promise<any>,
 
     // ─── Action Requests ──────────────────────────────────────────────────────
-    submitRequest: (data: { action: string; targetId: string; reason: string }) =>
+    submitRequest: (data: { action: string; targetId: string; targetType: 'PRODUCT' | 'CATEGORY'; newData?: any; reason: string }) =>
         adminAxios.post('/admin/requests/submit', data) as Promise<any>,
 
     getPendingRequests: () =>

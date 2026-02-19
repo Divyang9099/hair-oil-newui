@@ -26,6 +26,7 @@ const Cart = lazy(() => import('./pages/Cart'));
 const Wishlist = lazy(() => import('./pages/Wishlist'));
 const Checkout = lazy(() => import('./pages/Checkout'));
 const OrderHistory = lazy(() => import('./pages/OrderHistory'));
+const OrderDetails = lazy(() => import('./pages/OrderDetails'));
 const Profile = lazy(() => import('./pages/Profile'));
 const OurStory = lazy(() => import('./pages/OurStory'));
 const Ingredients = lazy(() => import('./pages/Ingredients'));
@@ -36,6 +37,7 @@ const AdminCategories = lazy(() => import('./pages/admin/categories/Categories')
 const AdminOrders = lazy(() => import('./pages/admin/orders/Orders'));
 const AdminCoupons = lazy(() => import('./pages/admin/coupons/Coupons'));
 const AdminRequests = lazy(() => import('./pages/admin/requests/Requests'));
+const AdminAdmins = lazy(() => import('./pages/admin/admins/Admins'));
 const AdminLogin = lazy(() => import('./pages/admin/Login'));
 
 // New Info Pages
@@ -55,6 +57,72 @@ const PageLoader = () => (
 );
 
 const router = createBrowserRouter([
+    // ─── Admin Routes (Separate Layout) ────────────────────────────
+    {
+        path: '/admin',
+        element: (
+            <AdminRoute>
+                <Suspense fallback={<PageLoader />}><AdminLayout /></Suspense>
+            </AdminRoute>
+        ),
+        children: [
+            { index: true, element: <Suspense fallback={<PageLoader />}><AdminDashboard /></Suspense> },
+            {
+                path: 'products',
+                element: (
+                    <AdminRoute allowedRoles={['ROOT_ADMIN', 'PRODUCT_MANAGER']}>
+                        <Suspense fallback={<PageLoader />}><AdminProducts /></Suspense>
+                    </AdminRoute>
+                )
+            },
+            {
+                path: 'categories',
+                element: (
+                    <AdminRoute allowedRoles={['ROOT_ADMIN', 'PRODUCT_MANAGER']}>
+                        <Suspense fallback={<PageLoader />}><AdminCategories /></Suspense>
+                    </AdminRoute>
+                )
+            },
+            {
+                path: 'orders',
+                element: (
+                    <AdminRoute allowedRoles={['ROOT_ADMIN', 'ORDER_MANAGER']}>
+                        <Suspense fallback={<PageLoader />}><AdminOrders /></Suspense>
+                    </AdminRoute>
+                )
+            },
+            {
+                path: 'coupons',
+                element: (
+                    <AdminRoute allowedRoles={['ROOT_ADMIN']}>
+                        <Suspense fallback={<PageLoader />}><AdminCoupons /></Suspense>
+                    </AdminRoute>
+                )
+            },
+            {
+                path: 'requests',
+                element: (
+                    <AdminRoute allowedRoles={['ROOT_ADMIN']}>
+                        <Suspense fallback={<PageLoader />}><AdminRequests /></Suspense>
+                    </AdminRoute>
+                )
+            },
+            {
+                path: 'admins',
+                element: (
+                    <AdminRoute allowedRoles={['ROOT_ADMIN']}>
+                        <Suspense fallback={<PageLoader />}><AdminAdmins /></Suspense>
+                    </AdminRoute>
+                )
+            },
+        ]
+    },
+    {
+        path: '/admin/login',
+        element: <Suspense fallback={<PageLoader />}><AdminLogin /></Suspense>
+    },
+
+    // ─── User Routes (App Layout) ──────────────────────────────────
     {
         path: '/',
         element: <App />,
@@ -80,9 +148,6 @@ const router = createBrowserRouter([
             { path: 'returns', element: <Suspense fallback={<PageLoader />}><Returns /></Suspense> },
             { path: 'privacy', element: <Suspense fallback={<PageLoader />}><Privacy /></Suspense> },
             { path: 'terms', element: <Suspense fallback={<PageLoader />}><Terms /></Suspense> },
-
-            // ─── Catch-all ────────────────────────────────────────────────
-            { path: '*', element: <Suspense fallback={<PageLoader />}><NotFound /></Suspense> },
 
             // ─── Semi-public (works for guests too) ────────────────────────
             {
@@ -112,6 +177,14 @@ const router = createBrowserRouter([
                 )
             },
             {
+                path: 'orders/:id',
+                element: (
+                    <ProtectedRoute>
+                        <Suspense fallback={<PageLoader />}><OrderDetails /></Suspense>
+                    </ProtectedRoute>
+                )
+            },
+            {
                 path: 'profile',
                 element: (
                     <ProtectedRoute>
@@ -120,27 +193,8 @@ const router = createBrowserRouter([
                 )
             },
 
-            // ─── Admin routes ──────────────────────────────────────────────
-            {
-                path: 'admin/login',
-                element: <Suspense fallback={<PageLoader />}><AdminLogin /></Suspense>
-            },
-            {
-                path: 'admin',
-                element: (
-                    <AdminRoute>
-                        <Suspense fallback={<PageLoader />}><AdminLayout /></Suspense>
-                    </AdminRoute>
-                ),
-                children: [
-                    { index: true, element: <Suspense fallback={<PageLoader />}><AdminDashboard /></Suspense> },
-                    { path: 'products', element: <Suspense fallback={<PageLoader />}><AdminProducts /></Suspense> },
-                    { path: 'categories', element: <Suspense fallback={<PageLoader />}><AdminCategories /></Suspense> },
-                    { path: 'orders', element: <Suspense fallback={<PageLoader />}><AdminOrders /></Suspense> },
-                    { path: 'coupons', element: <Suspense fallback={<PageLoader />}><AdminCoupons /></Suspense> },
-                    { path: 'requests', element: <Suspense fallback={<PageLoader />}><AdminRequests /></Suspense> },
-                ]
-            },
+            // ─── Catch-all ────────────────────────────────────────────────
+            { path: '*', element: <Suspense fallback={<PageLoader />}><NotFound /></Suspense> },
         ],
     },
 ]);

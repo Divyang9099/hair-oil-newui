@@ -75,7 +75,12 @@ export default function Checkout() {
         setStep('payment');
     };
 
+    const [couponError, setCouponError] = useState('');
+
+    // ... (existing effects)
+
     const handleApplyCoupon = async () => {
+        setCouponError('');
         if (!couponCode.trim()) return;
         setIsCouponLoading(true);
         try {
@@ -83,7 +88,8 @@ export default function Checkout() {
             setDiscount(res.discountAmount);
             toast.success(`Coupon applied! You save ₹${res.discountAmount}`);
         } catch (err: any) {
-            toast.error(err.response?.data?.message || 'Invalid or expired coupon.');
+            const msg = err.response?.data?.message || 'Invalid or expired coupon.';
+            setCouponError(msg);
             setDiscount(0);
         } finally {
             setIsCouponLoading(false);
@@ -91,6 +97,7 @@ export default function Checkout() {
     };
 
     const handlePlaceOrder = async () => {
+        if (items.length === 0) return;
         setIsProcessing(true);
         try {
             await ordersApi.place({
@@ -102,13 +109,14 @@ export default function Checkout() {
                 },
                 phoneNumber: form.phoneNumber,
                 paymentMethod,
-                couponCode: couponCode.trim() || undefined,
+                couponCode: discount > 0 ? couponCode.trim() : undefined,
             });
             await clearCart();
             toast.success('Your order has been placed!');
             navigate('/orders');
         } catch (err: any) {
-            toast.error(err.response?.data?.message || 'Failed to place order. Please try again.');
+            console.error(err);
+            toast.error(err.response?.data?.message || 'Transaction failed. Please try again.');
         } finally {
             setIsProcessing(false);
         }
@@ -224,25 +232,33 @@ export default function Checkout() {
                                         <label className="text-[10px] font-bold uppercase tracking-[0.2em] text-gray-400 ml-1 block flex items-center gap-2">
                                             <Tag className="w-3 h-3" /> Coupon Code (Optional)
                                         </label>
-                                        <div className="flex gap-3">
-                                            <input
-                                                type="text"
-                                                value={couponCode}
-                                                onChange={e => setCouponCode(e.target.value.toUpperCase())}
-                                                placeholder="HERITAGE10"
-                                                className="flex-1 px-5 py-3.5 rounded-xl border border-gray-100 bg-heritage-cream/10 focus:bg-white focus:border-heritage-gold focus:ring-4 focus:ring-heritage-gold/10 outline-none transition font-medium text-sm tracking-widest"
-                                            />
-                                            <button
-                                                onClick={handleApplyCoupon}
-                                                disabled={isCouponLoading || !couponCode.trim()}
-                                                className="px-5 py-3 bg-heritage-green text-white rounded-xl font-bold text-xs uppercase tracking-widest hover:bg-black transition disabled:opacity-50"
-                                            >
-                                                {isCouponLoading ? '...' : 'Apply'}
-                                            </button>
+                                        <div className="flex flex-col gap-1">
+                                            <div className="flex gap-3">
+                                                <input
+                                                    type="text"
+                                                    value={couponCode}
+                                                    onChange={e => {
+                                                        setCouponCode(e.target.value.toUpperCase());
+                                                        setCouponError('');
+                                                    }}
+                                                    placeholder="HERITAGE10"
+                                                    className={`flex-1 px-5 py-3.5 rounded-xl border ${couponError ? 'border-red-300 bg-red-50' : 'border-gray-100 bg-heritage-cream/10'} focus:bg-white focus:border-heritage-gold focus:ring-4 focus:ring-heritage-gold/10 outline-none transition font-medium text-sm tracking-widest`}
+                                                />
+                                                <button
+                                                    onClick={handleApplyCoupon}
+                                                    disabled={isCouponLoading || !couponCode.trim()}
+                                                    className="px-5 py-3 bg-heritage-green text-white rounded-xl font-bold text-xs uppercase tracking-widest hover:bg-black transition disabled:opacity-50"
+                                                >
+                                                    {isCouponLoading ? '...' : 'Apply'}
+                                                </button>
+                                            </div>
+                                            {couponError && (
+                                                <span className="text-xs text-red-500 font-bold ml-1">{couponError}</span>
+                                            )}
+                                            {discount > 0 && !couponError && (
+                                                <p className="text-xs text-emerald-600 font-bold ml-1">✓ Saving ₹{discount} with this coupon!</p>
+                                            )}
                                         </div>
-                                        {discount > 0 && (
-                                            <p className="text-xs text-emerald-600 font-bold ml-1">✓ Saving ₹{discount} with this coupon!</p>
-                                        )}
                                     </div>
 
                                     <div className="p-5 md:p-6 bg-heritage-cream/40 rounded-2xl border border-heritage-gold/10">

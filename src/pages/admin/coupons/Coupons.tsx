@@ -106,7 +106,7 @@ export default function Coupons() {
 
             <div className="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
                 <table className="w-full text-left">
-                    <thead className="bg-gray-50 text-[10px] uppercase tracking-widest text-gray-400">
+                    <thead className="hidden md:table-header-group bg-gray-50 text-[10px] uppercase tracking-widest text-gray-400">
                         <tr>
                             <th className="p-4">Code</th>
                             <th className="p-4">Discount</th>
@@ -115,21 +115,44 @@ export default function Coupons() {
                             <th className="p-4 text-right">Actions</th>
                         </tr>
                     </thead>
-                    <tbody className="divide-y divide-gray-100">
+                    <tbody className="divide-y divide-gray-100 block md:table-row-group">
                         {coupons.map((c) => (
-                            <tr key={c._id} className="hover:bg-gray-50/50">
-                                <td className="p-4 font-bold text-heritage-green font-mono">{c.code}</td>
-                                <td className="p-4">
-                                    {c.discountType === 'PERCENTAGE' ? `${c.discountValue}%` : `₹${c.discountValue}`}
-                                </td>
-                                <td className="p-4 text-xs">{new Date(c.expiresAt).toLocaleDateString()}</td>
-                                <td className="p-4 text-xs">{c.usedCount} / {c.usageLimit || '∞'}</td>
-                                <td className="p-4 text-right">
-                                    <button onClick={() => handleDelete(c._id)} className="p-2 text-red-600 hover:bg-red-50 rounded">
-                                        <Trash2 className="w-4 h-4" />
-                                    </button>
-                                </td>
-                            </tr>
+                            <div key={c._id} className="contents">
+                                <tr className="hidden md:table-row hover:bg-gray-50/50">
+                                    <td className="p-4 font-bold text-heritage-green font-mono">{c.code}</td>
+                                    <td className="p-4">
+                                        {c.discountType === 'PERCENTAGE' ? `${c.discountValue}%` : `₹${c.discountValue}`}
+                                    </td>
+                                    <td className="p-4 text-xs">{new Date(c.expiresAt).toLocaleDateString()}</td>
+                                    <td className="p-4 text-xs">{c.usedCount} / {c.usageLimit || '∞'}</td>
+                                    <td className="p-4 text-right">
+                                        <button onClick={() => handleDelete(c._id)} className="p-2 text-red-600 hover:bg-red-50 rounded">
+                                            <Trash2 className="w-4 h-4" />
+                                        </button>
+                                    </td>
+                                </tr>
+
+                                {/* Mobile Card View */}
+                                <div className="md:hidden flex flex-col p-4 border-b border-gray-100 space-y-3">
+                                    <div className="flex justify-between items-start">
+                                        <div>
+                                            <h4 className="font-bold font-mono text-heritage-green text-lg tracking-wider">{c.code}</h4>
+                                            <span className="text-xs text-gray-500">{new Date(c.expiresAt).toLocaleDateString()}</span>
+                                        </div>
+                                        <span className="bg-heritage-gold/20 text-heritage-brown px-3 py-1 rounded-full text-xs font-bold">
+                                            {c.discountType === 'PERCENTAGE' ? `${c.discountValue}% OFF` : `₹${c.discountValue} OFF`}
+                                        </span>
+                                    </div>
+                                    <div className="flex justify-between items-center">
+                                        <div className="text-xs text-gray-500">
+                                            Used: <span className="font-bold text-gray-700">{c.usedCount}</span> / {c.usageLimit || '∞'}
+                                        </div>
+                                        <button onClick={() => handleDelete(c._id)} className="p-2 text-red-600 bg-red-50 hover:bg-red-100 rounded-lg flex items-center gap-2 text-xs font-bold">
+                                            <Trash2 className="w-4 h-4" /> Delete
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
                         ))}
                     </tbody>
                 </table>

@@ -36,16 +36,28 @@ adminAxios.interceptors.request.use((config) => {
 adminAxios.interceptors.response.use(
     (res) => res.data,
     (error) => {
+        const originalRequest = error.config;
         const status = error.response?.status;
-        if (status === 401 || status === 403) {
-            // Clear admin auth state on Auth Error or Forbidden
+
+        if ((status === 401 || status === 403) && !originalRequest._retry) {
+            originalRequest._retry = true;
+
+            // Clear admin auth state via Store
+            const { adminLogout } = require('@/features/admin/store').useAdminStore.getState();
+            adminLogout();
+
             try {
                 localStorage.removeItem('heritage-admin');
             } catch { /* ignore */ }
 
             // Redirect to admin login if not already there
             if (window.location.pathname !== '/admin/login') {
-                window.location.href = '/admin/login';
+                import('react-hot-toast').then(({ toast }) => {
+                    toast.error('Admin session expired.');
+                });
+                setTimeout(() => {
+                    window.location.href = '/admin/login';
+                }, 1000);
             }
         }
         return Promise.reject(error);

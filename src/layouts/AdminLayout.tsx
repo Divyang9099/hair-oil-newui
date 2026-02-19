@@ -2,18 +2,19 @@ import { useState } from 'react';
 import {
     LayoutDashboard,
     ShoppingBag,
-    Users,
     Package,
     BarChart3,
     Settings,
     Menu,
     X,
     Bell,
-    Share2
+    Share2,
+    Users
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Outlet, Link, useLocation } from 'react-router-dom';
 import { useAdminStore } from '@/features/admin/store';
+import { Toaster } from 'react-hot-toast';
 
 export default function AdminLayout() {
     const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -57,42 +58,61 @@ export default function AdminLayout() {
                         active={location.pathname === '/admin'}
                         onClick={() => setIsSidebarOpen(false)}
                     />
-                    <SidebarLink
-                        icon={Package}
-                        label="Products"
-                        to="/admin/products"
-                        active={isActive('/admin/products')}
-                        onClick={() => setIsSidebarOpen(false)}
-                    />
-                    <SidebarLink
-                        icon={Share2}
-                        label="Categories"
-                        to="/admin/categories"
-                        active={isActive('/admin/categories')}
-                        onClick={() => setIsSidebarOpen(false)}
-                    />
-                    <SidebarLink
-                        icon={ShoppingBag}
-                        label="Orders"
-                        to="/admin/orders"
-                        active={isActive('/admin/orders')}
-                        onClick={() => setIsSidebarOpen(false)}
-                    />
-                    {/* Coupons and Requests can be added here */}
-                    <SidebarLink
-                        icon={BarChart3}
-                        label="Requests"
-                        to="/admin/requests"
-                        active={isActive('/admin/requests')}
-                        onClick={() => setIsSidebarOpen(false)}
-                    />
-                    <SidebarLink
-                        icon={Settings}
-                        label="Coupons"
-                        to="/admin/coupons"
-                        active={isActive('/admin/coupons')}
-                        onClick={() => setIsSidebarOpen(false)}
-                    />
+
+                    {['ROOT_ADMIN', 'PRODUCT_MANAGER'].includes(admin?.role || '') && (
+                        <>
+                            <SidebarLink
+                                icon={Package}
+                                label="Products"
+                                to="/admin/products"
+                                active={isActive('/admin/products')}
+                                onClick={() => setIsSidebarOpen(false)}
+                            />
+                            <SidebarLink
+                                icon={Share2}
+                                label="Categories"
+                                to="/admin/categories"
+                                active={isActive('/admin/categories')}
+                                onClick={() => setIsSidebarOpen(false)}
+                            />
+                        </>
+                    )}
+
+                    {['ROOT_ADMIN', 'ORDER_MANAGER'].includes(admin?.role || '') && (
+                        <SidebarLink
+                            icon={ShoppingBag}
+                            label="Orders"
+                            to="/admin/orders"
+                            active={isActive('/admin/orders')}
+                            onClick={() => setIsSidebarOpen(false)}
+                        />
+                    )}
+
+                    {admin?.role === 'ROOT_ADMIN' && (
+                        <>
+                            <SidebarLink
+                                icon={Users}
+                                label="Admins"
+                                to="/admin/admins"
+                                active={isActive('/admin/admins')}
+                                onClick={() => setIsSidebarOpen(false)}
+                            />
+                            <SidebarLink
+                                icon={BarChart3}
+                                label="Requests"
+                                to="/admin/requests"
+                                active={isActive('/admin/requests')}
+                                onClick={() => setIsSidebarOpen(false)}
+                            />
+                            <SidebarLink
+                                icon={Settings}
+                                label="Coupons"
+                                to="/admin/coupons"
+                                active={isActive('/admin/coupons')}
+                                onClick={() => setIsSidebarOpen(false)}
+                            />
+                        </>
+                    )}
                 </nav>
 
                 <div className="mt-auto border-t border-white/10 pt-6">
@@ -144,6 +164,12 @@ export default function AdminLayout() {
                     <Outlet />
                 </div>
             </main>
+            <Toaster position="top-right" toastOptions={{
+                style: {
+                    background: '#1B4332',
+                    color: '#fff',
+                },
+            }} />
         </div>
     );
 }

@@ -13,7 +13,7 @@ export default function Profile() {
 
     const [formData, setFormData] = useState({
         name: '',
-        phone: '',
+        phoneNumber: '',
         address: '',
         city: '',
         state: '',
@@ -24,7 +24,7 @@ export default function Profile() {
         if (currentUser) {
             setFormData({
                 name: currentUser.name || '',
-                phone: currentUser.phone || '',
+                phoneNumber: currentUser.phoneNumber || '',
                 address: currentUser.defaultAddress?.address || '',
                 city: currentUser.defaultAddress?.city || '',
                 state: currentUser.defaultAddress?.state || '',
@@ -43,7 +43,7 @@ export default function Profile() {
         try {
             await authApi.updateProfile({
                 name: formData.name,
-                phone: formData.phone,
+                phoneNumber: formData.phoneNumber,
                 defaultAddress: {
                     address: formData.address,
                     city: formData.city,
@@ -119,8 +119,8 @@ export default function Profile() {
                                         <label className="text-xs font-bold uppercase tracking-widest text-gray-500">Phone Number</label>
                                         <input
                                             type="tel"
-                                            name="phone"
-                                            value={formData.phone}
+                                            name="phoneNumber"
+                                            value={formData.phoneNumber}
                                             onChange={handleChange}
                                             disabled={!isEditing}
                                             placeholder="+91..."

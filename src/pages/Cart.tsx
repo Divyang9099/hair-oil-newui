@@ -91,7 +91,8 @@ export default function Cart() {
                                                 <span className="w-4 text-center text-xs md:text-sm font-black font-serif">{item.quantity}</span>
                                                 <button
                                                     onClick={() => updateQuantity(item.product._id, item.quantity + 1)}
-                                                    className="w-6 md:w-8 h-6 md:h-8 flex items-center justify-center hover:text-heritage-gold transition"
+                                                    disabled={item.quantity >= item.product.stock}
+                                                    className="w-6 md:w-8 h-6 md:h-8 flex items-center justify-center hover:text-heritage-gold transition disabled:opacity-20 disabled:cursor-not-allowed"
                                                 >
                                                     <Plus className="w-4 h-4" />
                                                 </button>

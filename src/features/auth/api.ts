@@ -36,6 +36,6 @@ export const authApi = {
     me: () =>
         userAxios.get('/user/profile') as Promise<any>,
 
-    updateProfile: (data: { name?: string; phone?: string; defaultAddress?: any }) =>
+    updateProfile: (data: { name?: string; phoneNumber?: string; defaultAddress?: any }) =>
         userAxios.put('/user/profile', data) as Promise<any>,
 };

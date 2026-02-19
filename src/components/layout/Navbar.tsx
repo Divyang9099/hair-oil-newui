@@ -62,9 +62,9 @@ export default function Navbar() {
                     <Link
                         to="/"
                         onClick={() => handleNavClick('/')}
-                        className="flex items-center gap-3 absolute left-1/2 -translate-x-1/2 md:relative md:left-0 md:translate-x-0"
+                        className="flex items-center gap-3 absolute left-1/2 -translate-x-1/2 md:relative md:left-0 md:translate-x-0 z-40"
                     >
-                        <img src={shamtaLogo} alt="Heritage Hair Oil" className="h-12 md:h-20 w-auto object-contain" />
+                        <img src={shamtaLogo} alt="Heritage Hair Oil" className="h-10 sm:h-12 md:h-20 w-auto object-contain max-w-[120px] sm:max-w-none" />
                     </Link>
 
                     {/* Desktop Menu */}

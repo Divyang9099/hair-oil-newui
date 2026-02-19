@@ -5,7 +5,7 @@ export interface User {
   name: string;
   email: string;
   role: UserRole;
-  phone?: string;
+  phoneNumber?: string;
   isVerified: boolean;
   defaultAddress?: Address;
 }

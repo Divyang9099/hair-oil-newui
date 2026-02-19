@@ -5,15 +5,19 @@ import { productsApi } from '@/features/products/api';
 import { QUERY_KEYS } from '@/utils/constants';
 import { useCartStore } from '@/features/cart/store';
 import { useWishlistStore } from '@/features/wishlist/store';
+import { useAdminStore } from '@/features/admin/store';
 import { Heart, ShoppingBag, ShieldCheck, Sparkles, Wind } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 export default function ProductDetail() {
     const { id } = useParams();
     const [activeImage, setActiveImage] = useState<string | null>(null);
+    const [quantity, setQuantity] = useState(1);
     const addToCart = useCartStore(state => state.addItem);
+    const cartItems = useCartStore(state => state.items);
     const toggleWishlist = useWishlistStore(state => state.toggleItem);
     const wishlistItems = useWishlistStore(state => state.items);
+    const { isAdminAuthenticated } = useAdminStore();
 
     const { data, isLoading } = useQuery({
         queryKey: QUERY_KEYS.PRODUCT(id!),
@@ -24,7 +28,10 @@ export default function ProductDetail() {
 
     useEffect(() => {
         window.scrollTo(0, 0);
-    }, [id]);
+        if (product) {
+            document.title = `${product.name} | Heritage Hair Oil`;
+        }
+    }, [id, product]);
 
     if (isLoading) {
         return (
@@ -39,9 +46,22 @@ export default function ProductDetail() {
     }
 
     const isInWishlist = wishlistItems.some(p => p._id === product._id);
+    const currentCartQty = cartItems.find(item => item.product._id === product._id)?.quantity || 0;
+    const remainingStock = Math.max(0, product.stock - currentCartQty);
+
+    if (product.isActive === false && !isLoading) {
+        if (!isAdminAuthenticated) {
+            return <div className="text-center py-20 text-xl font-serif text-heritage-brown uppercase tracking-widest px-6">Product Discontinued</div>;
+        }
+    }
 
     return (
         <div className="min-h-screen bg-white">
+            {product.isActive === false && isAdminAuthenticated && (
+                <div className="bg-red-50 text-red-600 text-center py-2 text-xs font-bold uppercase tracking-widest border-b border-red-100">
+                    Admin View: This product is inactive (Hidden from customers)
+                </div>
+            )}
             <div className="max-w-7xl mx-auto px-6 py-10 md:py-20 text-heritage-brown">
                 <div className="flex flex-col lg:flex-row gap-12 md:gap-24">
                     {/* Sticky Gallery */}
@@ -84,6 +104,7 @@ export default function ProductDetail() {
                                     <img
                                         src={img}
                                         alt={product.name}
+                                        loading="lazy"
                                         className="w-full h-full object-cover"
                                     />
                                 </motion.div>
@@ -122,14 +143,35 @@ export default function ProductDetail() {
                         </div>
 
                         {/* CTA Section */}
-                        <div className="flex flex-col sm:flex-row gap-4 mb-12">
+                        <div className="flex flex-col sm:flex-row gap-4 mb-12 items-stretch">
+                            {/* Quantity Selector */}
+                            <div className="flex items-center gap-4 md:gap-5 bg-heritage-cream/40 rounded-xl md:rounded-2xl px-4 md:px-5 py-2 border border-heritage-gold/5 min-h-[56px]">
+                                <button
+                                    onClick={() => setQuantity(Math.max(1, quantity - 1))}
+                                    disabled={quantity <= 1}
+                                    className="w-8 h-8 flex items-center justify-center hover:text-heritage-gold disabled:opacity-20 transition text-heritage-green"
+                                >
+                                    -
+                                </button>
+                                <span className="w-8 text-center text-lg md:text-xl font-serif font-black text-heritage-brown">{quantity}</span>
+                                <button
+                                    onClick={() => setQuantity(Math.min(remainingStock, quantity + 1))}
+                                    disabled={quantity >= remainingStock}
+                                    className="w-8 h-8 flex items-center justify-center hover:text-heritage-gold disabled:opacity-20 transition text-heritage-green"
+                                >
+                                    +
+                                </button>
+                            </div>
+
                             <button
-                                onClick={() => addToCart(product)}
-                                disabled={product.stock <= 0}
-                                className="flex-1 bg-heritage-green hover:bg-black text-white px-8 py-4 md:py-5 rounded-xl md:rounded-2xl font-bold flex items-center justify-center gap-3 transition shadow-xl shadow-heritage-green/20 disabled:opacity-50 group min-h-[56px]"
+                                onClick={() => addToCart(product, quantity)}
+                                disabled={remainingStock <= 0 || quantity > remainingStock}
+                                className="flex-1 bg-heritage-green hover:bg-black text-white px-8 py-4 md:py-5 rounded-xl md:rounded-2xl font-bold flex items-center justify-center gap-3 transition shadow-xl shadow-heritage-green/20 disabled:opacity-50 disabled:cursor-not-allowed group min-h-[56px]"
                             >
                                 <ShoppingBag className="w-5 h-5 group-hover:scale-110 transition" />
-                                <span className="text-sm md:text-base">{product.stock > 0 ? 'Add to Ritual Bag' : 'Join Waitlist'}</span>
+                                <span className="text-sm md:text-base">
+                                    {remainingStock > 0 ? 'Add to Ritual Bag' : (currentCartQty > 0 ? 'Limit Reached' : 'Join Waitlist')}
+                                </span>
                             </button>
 
                             <button
