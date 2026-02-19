@@ -49,23 +49,25 @@ export default function Navbar() {
         <nav className="bg-white border-b sticky top-0 z-50 shadow-sm">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="flex items-center justify-between h-16 md:h-24">
-                    {/* Hamburger Menu (Mobile Only) */}
-                    <button
-                        onClick={toggleMenu}
-                        className="p-2 md:hidden text-heritage-brown hover:text-heritage-gold transition-colors z-50"
-                        aria-label="Toggle menu"
-                    >
-                        {isMenuOpen ? <X size={24} /> : <Menu size={24} />}
-                    </button>
+                    <div className="flex items-center gap-2">
+                        {/* Hamburger Menu (Mobile Only) */}
+                        <button
+                            onClick={toggleMenu}
+                            className="p-2 md:hidden text-heritage-brown hover:text-heritage-gold transition-colors z-50"
+                            aria-label="Toggle menu"
+                        >
+                            {isMenuOpen ? <X size={24} /> : <Menu size={24} />}
+                        </button>
 
-                    {/* Logo - Centered on Mobile, Start on Desktop */}
-                    <Link
-                        to="/"
-                        onClick={() => handleNavClick('/')}
-                        className="flex items-center gap-3 absolute left-1/2 -translate-x-1/2 md:relative md:left-0 md:translate-x-0 z-40"
-                    >
-                        <img src={shamtaLogo} alt="Heritage Hair Oil" className="h-10 sm:h-12 md:h-20 w-auto object-contain max-w-[120px] sm:max-w-none" />
-                    </Link>
+                        {/* Logo - Starts next to menu on mobile */}
+                        <Link
+                            to="/"
+                            onClick={() => handleNavClick('/')}
+                            className="flex items-center gap-3 z-40"
+                        >
+                            <img src={shamtaLogo} alt="Heritage Hair Oil" className="h-10 sm:h-12 md:h-20 w-auto object-contain max-w-[120px] sm:max-w-none" />
+                        </Link>
+                    </div>
 
                     {/* Desktop Menu */}
                     <div className="hidden md:flex gap-10 text-sm font-bold uppercase tracking-widest text-heritage-brown">
