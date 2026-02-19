@@ -50,14 +50,14 @@ export default function Checkout() {
                 city: user.defaultAddress?.city || '',
                 state: user.defaultAddress?.state || '',
                 zipCode: user.defaultAddress?.zipCode || '',
-                phoneNumber: user.phone || '',
+                phoneNumber: user.phoneNumber || '',
             }));
         } else if (user) {
             setForm(prev => ({
                 ...prev,
                 firstName: user.name.split(' ')[0] || '',
                 lastName: user.name.split(' ').slice(1).join(' ') || '',
-                phoneNumber: user.phone || '',
+                phoneNumber: user.phoneNumber || '',
             }))
         }
     }, [user]);
