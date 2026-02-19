@@ -19,7 +19,7 @@ const ingredients = [
         name: 'Brahmi (Gotu Kola)',
         role: 'THE SCALP CALMER',
         description: 'A powerful rejuvenating herb that improves scalp circulation, reduces stress-induced hair fall, and strengthens roots while promoting thicker, healthier hair growth.',
-        image: '/ingredents/Gemini_Generated_Image_tgkry7tgkry7tgkr (1).png',
+        image: '/ingredents/Gemini_Generated_Image_tgkry7tgkry7tgkr.png',
         check: '✓ AYURVEDICALLY CURATED'
     },
     {
