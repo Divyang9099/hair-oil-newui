@@ -1,9 +1,9 @@
 import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ShoppingBag, Heart, LogOut, Menu, X, User } from 'lucide-react';
-import { useAuthStore } from '@/store/authStore';
-import { useCartStore } from '@/store/cartStore';
-import { useWishlistStore } from '@/store/wishlistStore';
+import { useAuthStore } from '@/features/auth/store';
+import { useCartStore } from '@/features/cart/store';
+import { useWishlistStore } from '@/features/wishlist/store';
 import { Button } from '@/components/ui/button';
 import { motion, AnimatePresence } from 'framer-motion';
 import shamtaLogo from '@/assets/shamta-logo.png';
@@ -106,7 +106,9 @@ export default function Navbar() {
 
                         {isLoggedIn ? (
                             <div className="flex items-center gap-2 md:gap-4">
-                                <span className="text-xs font-bold uppercase tracking-wider hidden lg:block text-heritage-brown">{user?.name}</span>
+                                <Link to="/profile" className="text-xs font-bold uppercase tracking-wider hidden lg:block text-heritage-brown hover:text-heritage-gold transition-colors">
+                                    {user?.name}
+                                </Link>
                                 <button onClick={logout} className="p-1.5 md:p-2 text-gray-500 hover:text-red-600 transition-colors" aria-label="Logout">
                                     <LogOut className="w-5 h-5" />
                                 </button>
@@ -175,7 +177,9 @@ export default function Navbar() {
                                                 <div className="w-8 h-8 bg-heritage-gold/20 flex items-center justify-center rounded-full">
                                                     <User size={16} className="text-heritage-gold" />
                                                 </div>
-                                                <span className="font-bold text-sm">{user?.name}</span>
+                                                <Link to="/profile" onClick={toggleMenu} className="font-bold text-sm hover:text-heritage-gold transition-colors">
+                                                    {user?.name}
+                                                </Link>
                                             </div>
                                             <button
                                                 onClick={() => { logout(); toggleMenu(); }}

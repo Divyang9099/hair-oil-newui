@@ -1,8 +1,9 @@
 import { Link } from 'react-router-dom';
 import { Product } from '@/types';
-import { useCartStore } from '@/store/cartStore';
+import { useCartStore } from '@/features/cart/store';
+import { useWishlistStore } from '@/features/wishlist/store';
 import { motion } from 'framer-motion';
-import { ShoppingBag, Eye } from 'lucide-react';
+import { ShoppingBag, Eye, Heart } from 'lucide-react';
 
 interface ProductCardProps {
     product: Product;
@@ -10,20 +11,34 @@ interface ProductCardProps {
 
 export default function ProductCard({ product }: ProductCardProps) {
     const addToCart = useCartStore(state => state.addItem);
+    const { toggleItem, hasItem } = useWishlistStore();
+    const isWishlisted = hasItem(product._id);
 
     return (
         <div className="group relative bg-white rounded-[2.5rem] p-4 border border-heritage-gold/5 shadow-sm hover:shadow-2xl hover:shadow-heritage-gold/10 transition-all duration-500 overflow-hidden">
-            <Link to={`/product/${product.slug}`} className="block relative">
+            <Link to={`/product/${product._id}`} className="block relative">
                 <div className="aspect-[4/5] w-full overflow-hidden rounded-[2rem] bg-heritage-cream/20 relative shadow-inner">
                     <img
-                        src={product.images?.[0]?.url || 'https://via.placeholder.com/300'}
+                        src={product.images?.[0] || 'https://via.placeholder.com/300'}
                         alt={product.name}
                         className="h-full w-full object-cover object-center transition duration-1000 group-hover:scale-110"
                     />
 
+                    {/* Wishlist Toggle Button */}
+                    <button
+                        onClick={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            toggleItem(product);
+                        }}
+                        className={`absolute top-4 right-4 z-10 w-10 h-10 rounded-full flex items-center justify-center transition-all duration-300 shadow-lg ${isWishlisted ? 'bg-red-50 text-red-500 hover:bg-red-100' : 'bg-white/80 text-gray-400 hover:bg-heritage-gold hover:text-white backdrop-blur-sm'}`}
+                    >
+                        <Heart className={`w-5 h-5 ${isWishlisted ? 'fill-current' : ''}`} />
+                    </button>
+
                     {/* Hover Stats/Icons */}
-                    <div className="absolute inset-0 bg-black/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex items-center justify-center gap-4">
-                        <div className="w-12 h-12 bg-white rounded-full flex items-center justify-center text-heritage-green hover:bg-heritage-gold hover:text-white transition shadow-xl">
+                    <div className="absolute inset-0 bg-black/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex items-center justify-center gap-4 pointer-events-none">
+                        <div className="w-12 h-12 bg-white rounded-full flex items-center justify-center text-heritage-green shadow-xl">
                             <Eye className="w-5 h-5" />
                         </div>
                     </div>

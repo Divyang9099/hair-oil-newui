@@ -1,6 +1,9 @@
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-// import { useAuthStore } from '@/store/authStore';
+import { useAuthStore } from '@/features/auth/store';
+import { useCartStore } from '@/features/cart/store';
+import { useWishlistStore } from '@/features/wishlist/store';
+import { authApi } from '@/features/auth/api';
 import { Button } from '@/components/ui/button';
 import { toast } from 'react-hot-toast';
 
@@ -8,7 +11,9 @@ export default function Login() {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [isLoading, setIsLoading] = useState(false);
-    // const login = useAuthStore(state => state.login);
+    const login = useAuthStore(state => state.login);
+    const { mergeGuestCart, fetchCart } = useCartStore();
+    const { mergeGuestWishlist, fetchWishlist } = useWishlistStore();
     const navigate = useNavigate();
 
     const handleSubmit = async (e: React.FormEvent) => {
@@ -16,13 +21,24 @@ export default function Login() {
         setIsLoading(true);
 
         try {
-            if (email && password) {
-                await new Promise(resolve => setTimeout(resolve, 1000));
-                toast.success('Successfully signed in!');
-                navigate('/');
-            }
-        } catch (error) {
-            toast.error('Invalid email or password');
+            const response = await authApi.login({ email, password });
+            login(response.token, response.user);
+
+            // Sync Cart & Wishlist
+            await Promise.all([
+                mergeGuestCart(),
+                mergeGuestWishlist()
+            ]);
+            // Fetch latest state
+            await Promise.all([
+                fetchCart(),
+                fetchWishlist()
+            ]);
+
+            toast.success('Welcome back to the ritual.');
+            navigate('/');
+        } catch (error: any) {
+            toast.error(error.response?.data?.message || 'Invalid email or password');
         } finally {
             setIsLoading(false);
         }
@@ -88,3 +104,4 @@ export default function Login() {
     );
 }
 
+//

@@ -1,33 +1,32 @@
 import { useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { productApi } from '@/api/products';
-import { useCartStore } from '@/store/cartStore';
-import { useWishlistStore } from '@/store/wishlistStore';
-import { mockProduct } from '@/lib/mockData';
-import { ProductImage } from '@/types';
+import { productsApi } from '@/features/products/api';
+import { QUERY_KEYS } from '@/utils/constants';
+import { useCartStore } from '@/features/cart/store';
+import { useWishlistStore } from '@/features/wishlist/store';
 import { Heart, ShoppingBag, ShieldCheck, Sparkles, Wind } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 export default function ProductDetail() {
-    const { slug } = useParams();
+    const { id } = useParams();
     const [activeImage, setActiveImage] = useState<string | null>(null);
     const addToCart = useCartStore(state => state.addItem);
     const toggleWishlist = useWishlistStore(state => state.toggleItem);
     const wishlistItems = useWishlistStore(state => state.items);
 
     const { data, isLoading } = useQuery({
-        queryKey: ['product', slug],
-        queryFn: () => productApi.getBySlug(slug!)
+        queryKey: QUERY_KEYS.PRODUCT(id!),
+        queryFn: () => productsApi.getById(id!)
     });
 
-    const product = data?.data?.product || mockProduct;
+    const product = data ?? null;
 
     useEffect(() => {
         window.scrollTo(0, 0);
-    }, [slug]);
+    }, [id]);
 
-    if (isLoading && !product) {
+    if (isLoading) {
         return (
             <div className="flex justify-center items-center h-screen text-heritage-green">
                 <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-heritage-gold"></div>
@@ -54,8 +53,8 @@ export default function ProductDetail() {
                         >
                             <AnimatePresence mode="wait">
                                 <motion.img
-                                    key={activeImage || product.images[0]?.url}
-                                    src={activeImage || product.images[0]?.url || 'https://via.placeholder.com/600'}
+                                    key={activeImage || product.images[0]}
+                                    src={activeImage || product.images[0] || 'https://via.placeholder.com/600'}
                                     initial={{ opacity: 0 }}
                                     animate={{ opacity: 1 }}
                                     exit={{ opacity: 0 }}
@@ -72,19 +71,19 @@ export default function ProductDetail() {
                         </motion.div>
 
                         <div className="grid grid-cols-4 gap-3 md:gap-4">
-                            {product.images.map((img: ProductImage, idx: number) => (
+                            {product.images.map((img: string, idx: number) => (
                                 <motion.div
                                     key={idx}
                                     whileHover={{ y: -3 }}
-                                    onClick={() => setActiveImage(img.url)}
-                                    className={`aspect-square rounded-xl md:rounded-2xl overflow-hidden cursor-pointer border-2 transition-all duration-300 min-h-[48px] ${(activeImage === img.url || (!activeImage && idx === 0))
+                                    onClick={() => setActiveImage(img)}
+                                    className={`aspect-square rounded-xl md:rounded-2xl overflow-hidden cursor-pointer border-2 transition-all duration-300 min-h-[48px] ${(activeImage === img || (!activeImage && idx === 0))
                                         ? 'border-heritage-gold ring-2 md:ring-4 ring-heritage-gold/10'
                                         : 'border-transparent hover:border-heritage-gold/50'
                                         }`}
                                 >
                                     <img
-                                        src={img.url}
-                                        alt={img.alt}
+                                        src={img}
+                                        alt={product.name}
                                         className="w-full h-full object-cover"
                                     />
                                 </motion.div>
@@ -99,7 +98,9 @@ export default function ProductDetail() {
                         transition={{ delay: 0.2 }}
                         className="w-full lg:w-1/2"
                     >
-                        <span className="text-heritage-gold font-bold tracking-[0.2em] text-[10px] md:text-xs uppercase mb-3 md:mb-4 block">{product.category}</span>
+                        <span className="text-heritage-gold font-bold tracking-[0.2em] text-[10px] md:text-xs uppercase mb-3 md:mb-4 block">
+                            {typeof product.category === 'object' ? product.category?.name : product.category}
+                        </span>
                         <h1 className="text-4xl md:text-6xl font-serif text-heritage-green mb-4 leading-tight">{product.name}</h1>
                         <p className="text-lg md:text-xl text-gray-500 italic mb-8 font-light leading-relaxed">{product.description}</p>
 
@@ -164,48 +165,17 @@ export default function ProductDetail() {
                             </section>
 
                             {/* Visual Usage Steps */}
-                            {product.usageImages && product.usageImages.length > 0 && (
-                                <section>
-                                    <h3 className="font-serif text-2xl md:text-3xl text-heritage-green mb-6 italic">Ritual & Application</h3>
-                                    <div className="grid grid-cols-3 gap-3 md:gap-4 font-bold">
-                                        {product.usageImages.map((img: string, i: number) => (
-                                            <div key={i} className="rounded-xl md:rounded-2xl overflow-hidden shadow-lg aspect-square group relative border border-heritage-gold/5">
-                                                <img
-                                                    src={img}
-                                                    alt={`Usage step ${i + 1}`}
-                                                    className="w-full h-full object-cover transition duration-700 group-hover:scale-110"
-                                                />
-                                                <div className="absolute bottom-2 right-2 w-6 h-6 bg-white/90 backdrop-blur rounded-full flex items-center justify-center text-[10px] text-heritage-green">0{i + 1}</div>
-                                            </div>
-                                        ))}
-                                    </div>
-                                </section>
-                            )}
+                            {/* Usage and Ingredient sections removed or simplified if data not available */}
 
                             {/* Ingredients */}
                             <section>
                                 <h3 className="font-serif text-2xl md:text-3xl text-heritage-green mb-6 italic">Pure Ayurvedic Ingredients</h3>
                                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-                                    {product.ingredientImages && product.ingredientImages.length > 0 ? (
-                                        product.ingredients.slice(0, product.ingredientImages.length).map((ing: string, i: number) => (
-                                            <div key={i} className="text-center group">
-                                                <div className="aspect-square rounded-2xl overflow-hidden border border-heritage-gold/10 mb-3 shadow-sm bg-white p-1">
-                                                    <img
-                                                        src={product.ingredientImages![i]}
-                                                        alt={ing}
-                                                        className="w-full h-full object-cover rounded-xl transition duration-500 group-hover:rotate-3 group-hover:scale-110"
-                                                    />
-                                                </div>
-                                                <p className="text-[10px] uppercase font-bold tracking-widest text-heritage-green opacity-70 leading-tight h-8 flex items-center justify-center">{ing}</p>
-                                            </div>
-                                        ))
-                                    ) : (
-                                        <div className="col-span-full flex flex-wrap gap-2 text-center">
-                                            {product.ingredients && product.ingredients.map((ing: string, i: number) => (
-                                                <span key={i} className="bg-heritage-cream/50 px-4 py-2 rounded-full text-[10px] font-extrabold text-heritage-brown uppercase tracking-widest">{ing}</span>
-                                            ))}
-                                        </div>
-                                    )}
+                                    <div className="col-span-full flex flex-wrap gap-2 text-center">
+                                        {product.ingredients && product.ingredients.map((ing: string, i: number) => (
+                                            <span key={i} className="bg-heritage-cream/50 px-4 py-2 rounded-full text-[10px] font-extrabold text-heritage-brown uppercase tracking-widest">{ing}</span>
+                                        ))}
+                                    </div>
                                 </div>
                             </section>
                         </div>

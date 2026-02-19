@@ -1,27 +1,20 @@
-export interface ProductImage {
-    url: string;
-    alt: string;
-    isPrimary: boolean;
-}
-
 export interface Product {
     _id: string;
     name: string;
-    slug: string;
     description: string;
-    shortDescription: string;
     price: number;
-    salePrice?: number;
     stock: number;
-    images: ProductImage[];
+    images: string[];
+    category: any; // Populated or ID
+    isActive?: boolean;
+    createdBy?: any;
+    // Optional frontend-specific fields or fields not yet in backend
+    shortDescription?: string;
+    salePrice?: number;
     thumbnail?: string;
-    ingredientImages?: string[];
-    usageImages?: string[];
-    lifestyleImages?: string[];
-    ingredients: string[];
-    benefits: string[];
-    category: string;
-    averageRating: number;
-    reviewCount: number;
-    isBestSeller: boolean;
+    ingredients?: string[];
+    benefits?: string[];
+    averageRating?: number;
+    reviewCount?: number;
+    isBestSeller?: boolean;
 }

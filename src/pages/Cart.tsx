@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { useCartStore } from '@/store/cartStore';
+import { useCartStore } from '@/features/cart/store';
 import { Trash2, Plus, Minus, ArrowRight, ShoppingBag, ShieldCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -59,7 +59,7 @@ export default function Cart() {
                                     {/* Product Image Thumbnail */}
                                     <div className="w-full sm:w-28 md:w-32 aspect-[4/3] sm:aspect-square flex-shrink-0 bg-heritage-cream/20 rounded-2xl overflow-hidden border border-heritage-gold/5 relative group-hover:shadow-lg transition-shadow">
                                         <img
-                                            src={item.product.images[0]?.url || 'https://via.placeholder.com/150'}
+                                            src={Array.isArray(item.product.images) ? item.product.images[0] : 'https://via.placeholder.com/150'}
                                             alt={item.product.name}
                                             className="w-full h-full object-cover group-hover:scale-110 transition duration-700"
                                         />
@@ -69,10 +69,10 @@ export default function Cart() {
                                         <div className="flex justify-between items-start gap-4">
                                             <div className="space-y-1">
                                                 <h3 className="font-serif text-xl md:text-2xl text-heritage-green group-hover:text-heritage-gold transition">
-                                                    <Link to={`/product/${item.product.slug}`}>{item.product.name}</Link>
+                                                    <Link to={`/product/${item.product._id}`}>{item.product.name}</Link>
                                                 </h3>
                                                 <p className="text-[10px] md:text-xs text-gray-400 uppercase tracking-[0.2em] font-bold">
-                                                    {item.product.category}
+                                                    {typeof item.product.category === 'object' ? (item.product.category as any).name : item.product.category}
                                                 </p>
                                             </div>
                                             <div className="text-lg md:text-xl font-bold text-heritage-brown">₹{item.product.price * item.quantity}</div>

@@ -1,0 +1,24 @@
+<svg width="512" height="512" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+
+  <!-- Outer Gold Ring -->
+  <circle cx="256" cy="256" r="245" fill="#0A2F1C" stroke="#D4AF37" stroke-width="20"/>
+
+  <!-- Inner Gold Border Ring -->
+  <circle cx="256" cy="256" r="220" fill="none" stroke="#D4AF37" stroke-width="6"/>
+
+  <!-- Tree Trunk -->
+  <path d="M256 160 C235 210, 235 260, 256 310 C277 260, 277 210, 256 160 Z" fill="#D4AF37"/>
+
+  <!-- Tree Crown -->
+  <path d="M256 120 C190 150, 160 200, 180 240 C200 270, 230 260, 256 250 C282 260, 312 270, 332 240 C352 200, 322 150, 256 120 Z" fill="#D4AF37"/>
+
+  <!-- Left Branch -->
+  <path d="M256 210 C210 200, 180 210, 165 230" stroke="#D4AF37" stroke-width="8" fill="none" stroke-linecap="round"/>
+
+  <!-- Right Branch -->
+  <path d="M256 210 C302 200, 332 210, 347 230" stroke="#D4AF37" stroke-width="8" fill="none" stroke-linecap="round"/>
+
+  <!-- Roots -->
+  <path d="M256 310 C220 340, 200 360, 185 380 M256 310 C292 340, 312 360, 327 380 M256 310 C256 350, 256 370, 256 390" stroke="#D4AF37" stroke-width="8" fill="none" stroke-linecap="round"/>
+
+</svg>

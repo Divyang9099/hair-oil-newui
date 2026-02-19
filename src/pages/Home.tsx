@@ -1,48 +1,27 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useQuery } from '@tanstack/react-query';
 import ProductCard from '@/components/product/ProductCard';
-import { mockProduct } from '@/lib/mockData';
+import { productsApi } from '@/features/products/api';
+import { QUERY_KEYS } from '@/utils/constants';
 
 const heroImages = [
-    "/Gemini_Generated_Image_hmsru1hmsru1hmsr.png",
-    "/Gemini_Generated_Image_rwjc18rwjc18rwjc.png",
-    "/Gemini_Generated_Image_7zh3c27zh3c27zh3.png",
+    "/169.png",
+    "/hero2.png",
+    "/hero 3.png",
 ];
 
-const storyImages = [
-    "/Gemini_Generated_Image_eiqhpneiqhpneiqh.png",
-    "/Gemini_Generated_Image_2gn4mi2gn4mi2gn4.png",
-    "/Gemini_Generated_Image_j4qz7pj4qz7pj4qz.png",
-];
+
 
 export default function Home() {
     const [currentHeroIndex, setCurrentHeroIndex] = useState(0);
 
-    const featuredProducts = [
-        {
-            ...mockProduct,
-            _id: '1',
-            name: 'Original Heritage Oil',
-            images: [{ ...mockProduct.images[0], url: '/Gemini_Generated_Image_qzf1slqzf1slqzf1.png' }]
-        },
-        {
-            ...mockProduct,
-            _id: '2',
-            name: 'Heritage Ritual Bundle',
-            price: 1599,
-            isBestSeller: true,
-            images: [{ ...mockProduct.images[0], url: '/Gemini_Generated_Image_eiqhpneiqhpneiqh.png' }]
-        },
-        {
-            ...mockProduct,
-            _id: '3',
-            name: 'Scalp Revitalizer',
-            price: 499,
-            category: 'Accessories',
-            images: [{ ...mockProduct.images[0], url: '/Gemini_Generated_Image_2gn4mi2gn4mi2gn4.png' }]
-        }
-    ];
+    const { data: featuredData } = useQuery({
+        queryKey: [QUERY_KEYS.FEATURED_PRODUCTS],
+        queryFn: productsApi.getFeatured
+    });
+    const displayProducts = featuredData?.products || [];
 
     useEffect(() => {
         const timer = setInterval(() => {
@@ -53,138 +32,197 @@ export default function Home() {
 
     return (
         <div className="min-h-screen">
-            {/* HERO */}
-            <section className="h-[85vh] md:h-[90vh] flex items-center text-white relative overflow-hidden">
+            {/* HERO - FULL SCREEN (REVERTED) */}
+            <section className="relative w-full h-[100vh] overflow-hidden bg-heritage-green">
+
+                {/* 1. Full Screen Background Images */}
                 <AnimatePresence mode="popLayout">
-                    <motion.img
-                        key={currentHeroIndex}
-                        src={heroImages[currentHeroIndex]}
-                        initial={{ opacity: 0, scale: 1.1 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        exit={{ opacity: 0, scale: 1.05 }}
-                        transition={{ duration: 1.5, ease: "easeInOut" }}
-                        className="absolute inset-0 w-full h-full object-cover"
-                        alt="Heritage Hair Oil Hero"
-                    />
+                    {heroImages.map((src, index) => (
+                        index === currentHeroIndex && (
+                            <motion.img
+                                key={index}
+                                src={src}
+                                initial={{ opacity: 0, scale: 1.05 }}
+                                animate={{ opacity: 1, scale: 1 }}
+                                exit={{ opacity: 0, scale: 1.02 }}
+                                transition={{ duration: 1.5, ease: "easeInOut" }}
+                                className="absolute inset-0 w-full h-full object-cover object-top z-0"
+                                alt="Shamata Ayurvedic Heritage Hair Oil"
+                                loading="eager"
+                            />
+                        )
+                    ))}
                 </AnimatePresence>
-                <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-black/20 to-black/60 md:bg-gradient-to-r md:from-black/70 md:to-transparent z-0"></div>
 
-                <div className="container mx-auto px-6 z-10 relative">
-                    <div className="max-w-3xl text-center md:text-left mx-auto md:mx-0">
-                        <motion.span
-                            initial={{ opacity: 0, y: 10 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            className="inline-block bg-heritage-gold/30 text-heritage-cream px-4 py-1.5 rounded-full text-[10px] md:text-xs font-bold uppercase tracking-[0.3em] backdrop-blur-md border border-white/20"
-                        >
-                            Since 2004
-                        </motion.span>
-                        <motion.h1
-                            initial={{ opacity: 0, y: 30 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ delay: 0.3 }}
-                            className="text-4xl sm:text-5xl md:text-8xl font-serif leading-tight md:leading-[1.1] mt-6 drop-shadow-2xl"
-                        >
-                            The Gift of <br className="hidden sm:block" />
-                            <span className="text-heritage-gold italic font-script capitalize text-5xl sm:text-6xl md:text-9xl ml-0 md:ml-2 inline-block mt-2 md:mt-0">Ancient Wisdom</span>
-                        </motion.h1>
-                        <motion.p
-                            initial={{ opacity: 0 }}
-                            animate={{ opacity: 1 }}
-                            transition={{ delay: 0.6 }}
-                            className="mt-6 md:mt-8 text-base md:text-xl max-w-lg mx-auto md:mx-0 font-light drop-shadow-md text-gray-100/90 leading-relaxed"
-                        >
-                            Handcrafted with pure Amla and 7 secret Ayurvedic herbs. Infused under the sun for 21 days to reach peak potency.
-                        </motion.p>
-                        <div className="flex flex-col sm:flex-row gap-4 mt-10 md:mt-12">
-                            <Link to="/shop" className="w-full sm:w-auto">
-                                <motion.button
-                                    initial={{ opacity: 0, y: 20 }}
-                                    animate={{ opacity: 1, y: 0 }}
-                                    transition={{ delay: 0.8 }}
-                                    className="w-full bg-heritage-gold text-heritage-brown font-bold px-10 py-4 md:py-5 rounded-full text-base md:text-lg hover:bg-white transition duration-300 shadow-2xl active:scale-95"
-                                >
-                                    Shop the Ritual
-                                </motion.button>
-                            </Link>
-                            <Link to="/our-story" className="w-full sm:w-auto">
-                                <motion.button
-                                    initial={{ opacity: 0, y: 20 }}
-                                    animate={{ opacity: 1, y: 0 }}
-                                    transition={{ delay: 1 }}
-                                    className="w-full border-2 border-white/40 text-white backdrop-blur-sm font-bold px-10 py-4 md:py-5 rounded-full text-base md:text-lg hover:bg-white hover:text-heritage-green transition duration-300 active:scale-95"
-                                >
-                                    Our Story
-                                </motion.button>
-                            </Link>
-                        </div>
-                    </div>
-                </div>
-            </section>
+                {/* 2. Dark Gradient Overlay (Visibility) */}
+                <div className="absolute inset-0 bg-gradient-to-r from-[#0a2f1c] via-[#0a2f1c]/60 to-transparent z-10 pointer-events-none"></div>
 
-            {/* QUICK FEATURES - SCROLLABLE ON MOBILE */}
-            <section className="py-6 md:py-8 bg-heritage-green text-heritage-gold/70 border-y border-heritage-gold/10 overflow-hidden">
-                <div className="container mx-auto px-6">
-                    <div className="flex justify-between items-center gap-12 whitespace-nowrap animate-marquee">
-                        {[1, 2, 3].map((i) => (
-                            <div key={i} className="flex gap-16 md:gap-24 text-[10px] md:text-xs font-bold uppercase tracking-[0.3em]">
-                                <span>100% Cold Pressed</span>
-                                <span className="opacity-30">•</span>
-                                <span>No Synthetic Fragrance</span>
-                                <span className="opacity-30">•</span>
-                                <span>Authentic Ayurveda</span>
-                                <span className="opacity-30">•</span>
-                                <span>Dermatologically Tested</span>
-                            </div>
-                        ))}
-                    </div>
-                </div>
-            </section>
-
-            {/* STORY SECTION */}
-            <section className="py-20 md:py-32 bg-heritage-cream/30">
-                <div className="container mx-auto px-6">
-                    <div className="flex flex-col lg:flex-row gap-16 md:gap-20 items-center">
-                        <div className="w-full lg:w-1/2 relative order-2 lg:order-1">
-                            <motion.div
-                                initial={{ opacity: 0, scale: 0.95 }}
-                                whileInView={{ opacity: 1, scale: 1 }}
-                                viewport={{ once: true }}
-                                className="grid grid-cols-2 gap-4 md:gap-6"
+                {/* 3. Text Content Overlay */}
+                <div className="absolute inset-0 z-20 flex flex-col justify-center pointer-events-none">
+                    <div className="container mx-auto px-4 sm:px-6 w-full pl-6 md:pl-24">
+                        <div className="max-w-3xl text-left pointer-events-auto">
+                            <motion.span
+                                initial={{ opacity: 0, y: 10 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                className="inline-block bg-heritage-gold/30 text-heritage-cream px-4 py-1.5 rounded-full text-[10px] md:text-xs font-bold uppercase tracking-[0.3em] backdrop-blur-md border border-white/20"
                             >
-                                <img src={storyImages[0]} className="rounded-2xl md:rounded-3xl shadow-xl mt-8 md:mt-12" alt="Herbs" />
-                                <img src={storyImages[1]} className="rounded-2xl md:rounded-3xl shadow-xl" alt="Making process" />
-                                <div className="col-span-2 relative mt-[-1rem] md:mt-[-2rem]">
-                                    <img src={storyImages[2]} className="rounded-[1.5rem] md:rounded-[2.5rem] shadow-2xl aspect-video object-cover ring-4 md:ring-8 ring-white" alt="Family heritage" />
-                                    <div className="absolute -bottom-4 -right-2 md:-bottom-6 md:-right-6 bg-heritage-green text-white p-5 md:p-8 rounded-xl md:rounded-2xl shadow-xl max-w-[140px] md:max-w-[180px]">
-                                        <p className="font-script text-2xl md:text-3xl text-heritage-gold mb-0 md:mb-1">20+</p>
-                                        <p className="text-[8px] md:text-[10px] uppercase font-bold tracking-widest leading-tight">Years of Pure Heritage</p>
-                                    </div>
-                                </div>
-                            </motion.div>
-                        </div>
-                        <div className="w-full lg:w-1/2 text-center lg:text-left order-1 lg:order-2">
-                            <span className="text-heritage-gold font-bold uppercase tracking-[0.4em] text-[10px] md:text-xs">Our Legacy</span>
-                            <h2 className="text-4xl sm:text-5xl md:text-7xl font-serif text-heritage-green mt-4 mb-6 md:mb-10 leading-tight">
-                                Bottling Nature's <br />
-                                <span className="italic">Purest Vibration</span>
-                            </h2>
-                            <div className="space-y-6 text-gray-700 leading-relaxed font-light">
-                                <p className="text-lg md:text-xl italic text-gray-500">
-                                    "Started in a sun-lit kitchen, our oil is a testament to the power of slow living. We use no machines, only hands that care."
-                                </p>
-                                <p className="text-base md:text-lg">
-                                    Every single drop of Heritage Hair Oil is a result of a 21-day solar infusion process. We source our Amla from wild-growth forests and our herbs from local farmers who still believe in the magic of the soil.
-                                </p>
-                            </div>
-                            <div className="mt-10 md:mt-12">
-                                <Link to="/our-story">
-                                    <Button size="xl" className="w-full sm:w-auto bg-heritage-green text-white rounded-full px-10 md:px-12 py-5 md:py-8 group">
-                                        Discover the Secret <motion.span className="inline-block ml-2 group-hover:translate-x-1 transition">&rarr;</motion.span>
-                                    </Button>
+                                Since 2004
+                            </motion.span>
+                            <motion.h1
+                                initial={{ opacity: 0, y: 30 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                transition={{ delay: 0.3 }}
+                                className="text-4xl sm:text-5xl md:text-7xl lg:text-8xl font-serif leading-tight md:leading-[1.1] mt-4 md:mt-6 drop-shadow-2xl text-white"
+                            >
+                                The Gift of <br className="hidden sm:block" />
+                                <span className="text-heritage-gold italic font-script capitalize text-5xl sm:text-6xl md:text-8xl lg:text-9xl ml-0 md:ml-2 inline-block mt-2 md:mt-0">Ancient Wisdom</span>
+                            </motion.h1>
+                            <motion.p
+                                initial={{ opacity: 0 }}
+                                animate={{ opacity: 1 }}
+                                transition={{ delay: 0.6 }}
+                                className="mt-5 md:mt-7 lg:mt-8 text-base md:text-lg lg:text-xl max-w-lg font-light drop-shadow-md text-gray-100/90 leading-relaxed"
+                            >
+                                Handcrafted with pure Amla and 7 secret Ayurvedic herbs. Infused under the sun for 21 days to reach peak potency.
+                            </motion.p>
+                            <div className="flex flex-col sm:flex-row gap-3 md:gap-4 mt-8 md:mt-10 lg:mt-12 pointer-events-auto">
+                                <Link to="/shop" className="w-full sm:w-auto">
+                                    <motion.button
+                                        initial={{ opacity: 0, y: 20 }}
+                                        animate={{ opacity: 1, y: 0 }}
+                                        transition={{ delay: 0.8 }}
+                                        className="w-full bg-heritage-gold text-heritage-brown font-bold px-8 md:px-10 py-3.5 md:py-4 lg:py-5 rounded-full text-sm md:text-base lg:text-lg hover:bg-white transition duration-300 shadow-2xl active:scale-95"
+                                    >
+                                        Shop the Ritual
+                                    </motion.button>
+                                </Link>
+                                <Link to="/our-story" className="w-full sm:w-auto">
+                                    <motion.button
+                                        initial={{ opacity: 0, y: 20 }}
+                                        animate={{ opacity: 1, y: 0 }}
+                                        transition={{ delay: 1 }}
+                                        className="w-full border-2 border-white/40 text-white backdrop-blur-sm font-bold px-8 md:px-10 py-3.5 md:py-4 lg:py-5 rounded-full text-sm md:text-base lg:text-lg hover:bg-white hover:text-heritage-green transition duration-300 active:scale-95"
+                                    >
+                                        Our Story
+                                    </motion.button>
                                 </Link>
                             </div>
                         </div>
                     </div>
+                </div>
+
+            </section>
+
+            {/* PREMIUM INFINITE MARQUEE - FEATURES */}
+            <section className="py-6 md:py-8 bg-heritage-green text-heritage-gold border-y border-heritage-gold/10 overflow-hidden relative">
+                <div className="flex items-center whitespace-nowrap group">
+                    {/* First set of content */}
+                    <div className="flex items-center gap-12 md:gap-16 text-[10px] md:text-xs font-bold uppercase tracking-[0.3em] md:tracking-[0.4em] animate-marquee group-hover:pause-animation">
+                        <span>100% Cold Pressed</span>
+                        <span className="opacity-30">•</span>
+                        <span>No Synthetic Fragrance</span>
+                        <span className="opacity-30">•</span>
+                        <span>Authentic Ayurveda</span>
+                        <span className="opacity-30">•</span>
+                        <span>Dermatologically Tested</span>
+                        <span className="opacity-30 mx-12 md:mx-16">•</span>
+
+                        {/* Duplicate for seamless loop */}
+                        <span>100% Cold Pressed</span>
+                        <span className="opacity-30">•</span>
+                        <span>No Synthetic Fragrance</span>
+                        <span className="opacity-30">•</span>
+                        <span>Authentic Ayurveda</span>
+                        <span className="opacity-30">•</span>
+                        <span>Dermatologically Tested</span>
+                        <span className="opacity-30 mx-12 md:mx-16">•</span>
+                    </div>
+
+                    {/* Second set of content (duplicate for seamless infinite loop) */}
+                    <div className="flex items-center gap-12 md:gap-16 text-[10px] md:text-xs font-bold uppercase tracking-[0.3em] md:tracking-[0.4em] animate-marquee group-hover:pause-animation" aria-hidden="true">
+                        <span>100% Cold Pressed</span>
+                        <span className="opacity-30">•</span>
+                        <span>No Synthetic Fragrance</span>
+                        <span className="opacity-30">•</span>
+                        <span>Authentic Ayurveda</span>
+                        <span className="opacity-30">•</span>
+                        <span>Dermatologically Tested</span>
+                        <span className="opacity-30 mx-12 md:mx-16">•</span>
+
+                        {/* Duplicate for seamless loop */}
+                        <span>100% Cold Pressed</span>
+                        <span className="opacity-30">•</span>
+                        <span>No Synthetic Fragrance</span>
+                        <span className="opacity-30">•</span>
+                        <span>Authentic Ayurveda</span>
+                        <span className="opacity-30">•</span>
+                        <span>Dermatologically Tested</span>
+                        <span className="opacity-30 mx-12 md:mx-16">•</span>
+                    </div>
+                </div>
+            </section>
+
+            {/* STORY SECTION - MODERN ORGANIC SPLIT */}
+            <section className="relative flex flex-col lg:flex-row min-h-[90vh] lg:h-[90vh] overflow-hidden">
+
+                {/* 1. Left Image (Immersive) */}
+                <div className="w-full lg:w-[45%] h-[50vh] lg:h-full relative z-0">
+                    <img
+                        src="/ingrediants.png"
+                        className="w-full h-full object-cover"
+                        alt="Ayurvedic Ingredients"
+                    />
+                    {/* Mobile Fade Overlay */}
+                    <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#FDFBF7] to-transparent lg:hidden"></div>
+                </div>
+
+                {/* 2. Right Content (Clean & Elegant) */}
+                <div className="w-full lg:w-[55%] bg-[#FDFBF7] flex flex-col justify-center px-8 py-16 lg:px-24 lg:py-0 relative z-10 text-center lg:text-left">
+
+                    {/* SVG Curve Divider (Desktop Only) */}
+                    <svg
+                        className="absolute top-0 bottom-0 -left-24 w-28 h-full text-[#FDFBF7] hidden lg:block z-10"
+                        viewBox="0 0 100 100"
+                        preserveAspectRatio="none"
+                    >
+                        {/* Smooth concave curve */}
+                        <path d="M100 0 C 20 0 20 100 100 100 Z" fill="currentColor" />
+                    </svg>
+
+                    {/* Content Group */}
+                    <div className="relative z-20 max-w-xl mx-auto lg:mx-0">
+                        <motion.div
+                            initial={{ opacity: 0, y: 20 }}
+                            whileInView={{ opacity: 1, y: 0 }}
+                            viewport={{ once: true }}
+                            transition={{ duration: 0.8 }}
+                        >
+                            <span className="text-heritage-gold font-bold uppercase tracking-[0.3em] text-[10px] md:text-xs mb-4 block">
+                                Our Legacy
+                            </span>
+                            <h2 className="text-4xl sm:text-5xl md:text-6xl font-serif text-heritage-green mb-8 leading-tight">
+                                Bottling Nature's <br />
+                                <span className="italic">Purity</span>
+                            </h2>
+                            <div className="space-y-6 text-gray-600 leading-relaxed font-light text-lg">
+                                <p>
+                                    "Started in a sun-lit kitchen, our oil is a testament to the power of slow living. We use no machines, only hands that care."
+                                </p>
+                                <p>
+                                    Every single drop of Heritage Hair Oil is a result of a 21-day solar infusion process. We source our Amla from wild-growth forests and our herbs from local farmers.
+                                </p>
+                            </div>
+
+                            <div className="mt-10">
+                                <Link to="/our-story">
+                                    <Button size="xl" className="w-full sm:w-auto bg-heritage-green text-white rounded-full px-12 py-4 shadow-xl hover:shadow-2xl hover:-translate-y-1 transition-all duration-300">
+                                        Learn More
+                                    </Button>
+                                </Link>
+                            </div>
+                        </motion.div>
+                    </div>
+
                 </div>
             </section>
 
@@ -198,7 +236,7 @@ export default function Home() {
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 md:gap-12">
-                        {featuredProducts.map(product => (
+                        {displayProducts.map(product => (
                             <ProductCard key={product._id} product={product} />
                         ))}
                     </div>

@@ -1,63 +1,40 @@
 import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import ProductCard from '@/components/product/ProductCard';
-import { mockProduct } from '@/lib/mockData';
-import { Product } from '@/types';
+import { productsApi } from '@/features/products/api';
+import { QUERY_KEYS } from '@/utils/constants';
 import { ChevronDown, SlidersHorizontal, Info } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
-
-const products: Product[] = [
-    {
-        ...mockProduct,
-        _id: '1',
-        name: 'Heritage Amla Hair Oil',
-    },
-    {
-        ...mockProduct,
-        _id: '2',
-        name: 'The Ritual Duo (2 Pack)',
-        slug: 'heritage-amla-hair-oil-2-pack',
-        price: 1699,
-        salePrice: 1499,
-        isBestSeller: true,
-        images: [{ ...mockProduct.images[0], url: '/Gemini_Generated_Image_qzf1slqzf1slqzf1.png' }]
-    },
-    {
-        ...mockProduct,
-        _id: '3',
-        name: 'Sacred Scalp massager',
-        slug: 'heritage-scalp-massager',
-        category: 'Accessories',
-        price: 499,
-        salePrice: undefined,
-        isBestSeller: false,
-        images: [{ url: '/Gemini_Generated_Image_2gn4mi2gn4mi2gn4.png', alt: 'Scalp Ritual', isPrimary: true }]
-    },
-    {
-        ...mockProduct,
-        _id: '4',
-        name: 'Forest Apothecary Bundle',
-        slug: 'complete-hair-care-kit',
-        category: 'Bundles',
-        price: 2499,
-        salePrice: 2199,
-        isBestSeller: true,
-        images: [{ url: '/Gemini_Generated_Image_eiqhpneiqhpneiqh.png', alt: 'Full Kit', isPrimary: true }]
-    }
-];
+import type { Product } from '@/types';
 
 export default function Shop() {
     const [filter, setFilter] = useState('All');
     const [sortBy, setSortBy] = useState('featured');
 
+    const { data, isLoading } = useQuery({
+        queryKey: [QUERY_KEYS.PRODUCTS],
+        queryFn: () => productsApi.getAll({ limit: 100 })
+    });
+
+    const products: Product[] = data?.products || [];
+
+    if (isLoading) {
+        return (
+            <div className="flex justify-center items-center h-screen text-heritage-green">
+                <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-heritage-gold"></div>
+            </div>
+        );
+    }
+
     const categories = ['All', 'Sacred Rituals', 'Accessories', 'Bundles'];
 
     const filteredProducts = products
-        .filter(p => filter === 'All' || p.category === filter)
-        .sort((a, b) => {
+        .filter((p: Product) => filter === 'All' || p.category === filter)
+        .sort((a: Product, b: Product) => {
             if (sortBy === 'price-low') return a.price - b.price;
             if (sortBy === 'price-high') return b.price - a.price;
-            if (sortBy === 'rating') return b.averageRating - a.averageRating;
-            return 0; // Default featured
+            if (sortBy === 'rating') return (b.averageRating || 0) - (a.averageRating || 0);
+            return 0;
         });
 
     return (

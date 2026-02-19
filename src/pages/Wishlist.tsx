@@ -1,10 +1,20 @@
-import { useWishlistStore } from '@/store/wishlistStore';
+import { useEffect } from 'react';
+import { useWishlistStore } from '@/features/wishlist/store';
+import { useIsAuthenticated } from '@/features/auth/store';
 import ProductCard from '@/components/product/ProductCard';
 import { Heart } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 export default function Wishlist() {
-    const { items, clearWishlist } = useWishlistStore();
+    const { items, clearWishlist, fetchWishlist } = useWishlistStore();
+    const isAuthenticated = useIsAuthenticated();
+
+    // Sync with backend on mount when authenticated
+    useEffect(() => {
+        if (isAuthenticated) {
+            fetchWishlist();
+        }
+    }, [isAuthenticated, fetchWishlist]);
 
     if (items.length === 0) {
         return (
@@ -46,4 +56,3 @@ export default function Wishlist() {
         </div>
     );
 }
-

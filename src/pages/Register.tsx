@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { toast } from 'react-hot-toast';
+import { authApi } from '@/features/auth/api';
 
 export default function Register() {
     const [name, setName] = useState('');
@@ -10,16 +11,18 @@ export default function Register() {
     const [isLoading, setIsLoading] = useState(false);
     const navigate = useNavigate();
 
+
+
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         setIsLoading(true);
 
         try {
-            await new Promise(resolve => setTimeout(resolve, 1500));
-            toast.success('Account created successfully!');
-            navigate('/login');
-        } catch (error) {
-            toast.error('Registration failed. Please try again.');
+            await authApi.register({ name, email, password });
+            toast.success('Account created! Please verify your email.');
+            navigate('/verify-otp', { state: { email } });
+        } catch (error: any) {
+            toast.error(error.response?.data?.message || 'Registration failed. Please try again.');
         } finally {
             setIsLoading(false);
         }

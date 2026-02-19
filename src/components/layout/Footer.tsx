@@ -73,8 +73,8 @@ export default function Footer() {
                 <div className="pt-8 border-t border-white/10 flex flex-col md:flex-row justify-between items-center gap-6 text-[9px] md:text-[10px] uppercase tracking-[0.2em] font-bold text-white/40 text-center md:text-left">
                     <p>© 2026 Heritage Ayurvedic. All Rights Reserved.</p>
                     <div className="flex flex-wrap justify-center gap-6 md:gap-8">
-                        <a href="#" className="hover:text-heritage-gold transition">Privacy Policy</a>
-                        <a href="#" className="hover:text-heritage-gold transition">Terms of Service</a>
+                        <Link to="/privacy" className="hover:text-heritage-gold transition">Privacy Policy</Link>
+                        <Link to="/terms" className="hover:text-heritage-gold transition">Terms of Service</Link>
                     </div>
                     <p className="hidden sm:block">Handcrafted in Ahmedabad</p>
                 </div>

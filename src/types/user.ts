@@ -7,15 +7,12 @@ export interface User {
   role: UserRole;
   phone?: string;
   isVerified: boolean;
-  addresses: Address[];
+  defaultAddress?: Address;
 }
 
 export interface Address {
-  _id?: string;
-  type: 'home' | 'office';
-  street: string;
+  address: string;
   city: string;
   state: string;
-  pincode: string;
-  isDefault: boolean;
+  zipCode: string;
 }

@@ -106,3 +106,8 @@
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
   background: rgba(194, 155, 64, 0.6);
 }
+
+/* Premium Marquee Animation - Pause on Hover */
+.group:hover .group-hover\:pause-animation {
+  animation-play-state: paused;
+}
